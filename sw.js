@@ -1,15 +1,16 @@
-
-const CACHE_NAME = "fayluiz-v4";
+const CACHE_NAME = "fayluiz-v5";
 
 const APP_FILES = [
     "./",
     "./index.html",
     "./style.css",
+    "./app.js",
     "./manifest.json",
-    "./icon.svg"
+    "./icon.svg",
+    "./icons/icon-192.png",
+    "./icons/icon-512.png"
 ];
 
-// Install the updated service worker
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
@@ -18,20 +19,20 @@ self.addEventListener("install", (event) => {
     );
 });
 
-// Remove old caches
 self.addEventListener("activate", (event) => {
     event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames
-                    .filter((name) => name !== CACHE_NAME)
-                    .map((name) => caches.delete(name))
-            );
-        }).then(() => self.clients.claim())
+        caches.keys()
+            .then((cacheNames) => {
+                return Promise.all(
+                    cacheNames
+                        .filter((name) => name !== CACHE_NAME)
+                        .map((name) => caches.delete(name))
+                );
+            })
+            .then(() => self.clients.claim())
     );
 });
 
-// Network first, then use the cache if offline
 self.addEventListener("fetch", (event) => {
     const request = event.request;
 
@@ -41,7 +42,6 @@ self.addEventListener("fetch", (event) => {
 
     const url = new URL(request.url);
 
-    // Do not intercept Supabase or external requests
     if (url.origin !== self.location.origin) {
         return;
     }
