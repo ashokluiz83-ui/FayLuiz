@@ -1,0 +1,21 @@
+
+{
+    "id": "./",
+    "name": "FayLuiz - Ashok & Faith",
+    "short_name": "FayLuiz",
+    "description": "A private little world for Ashok and Faith.",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#fff8f8",
+    "theme_color": "#fff0f3",
+    "icons": [
+        {
+            "src": "icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}
