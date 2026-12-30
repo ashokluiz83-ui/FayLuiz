@@ -1,4 +1,5 @@
-const CACHE_NAME = "fayluiz-v5";
+
+const CACHE_NAME = "fayluiz-v6";
 
 const APP_FILES = [
     "./",
@@ -11,6 +12,7 @@ const APP_FILES = [
     "./icons/icon-512.png"
 ];
 
+// Install the new service worker
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
@@ -19,6 +21,7 @@ self.addEventListener("install", (event) => {
     );
 });
 
+// Activate the new service worker
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys()
@@ -33,6 +36,7 @@ self.addEventListener("activate", (event) => {
     );
 });
 
+// Fetch files using a network-first strategy
 self.addEventListener("fetch", (event) => {
     const request = event.request;
 
@@ -42,6 +46,7 @@ self.addEventListener("fetch", (event) => {
 
     const url = new URL(request.url);
 
+    // Do not cache requests to Supabase or other websites
     if (url.origin !== self.location.origin) {
         return;
     }
@@ -52,9 +57,10 @@ self.addEventListener("fetch", (event) => {
                 if (response && response.ok) {
                     const responseCopy = response.clone();
 
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(request, responseCopy);
-                    });
+                    caches.open(CACHE_NAME)
+                        .then((cache) => {
+                            cache.put(request, responseCopy);
+                        });
                 }
 
                 return response;
@@ -70,11 +76,9 @@ self.addEventListener("fetch", (event) => {
                     return caches.match("./index.html");
                 }
 
-                return new Response("You are offline.", {
+                return new Response("Offline - file unavailable.", {
                     status: 503,
-                    headers: {
-                        "Content-Type": "text/plain"
-                    }
+                    statusText: "Service Unavailable"
                 });
             })
     );
