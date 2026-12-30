@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FayLuiz — Our Little World</title>
+    <meta name="theme-color" content="#fff0f4">
+    <meta name="description" content="A private little world made with love for Ashok and Faith.">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+
+<body>
+
+<header class="top-header">
+    <a href="#home" class="logo" aria-label="FayLuiz home">
+        ♡ FayLuiz <span>♥</span>
+    </a>
+
+    <nav class="top-nav" aria-label="Main navigation">
+        <a href="#ourStory">Our Story</a>
+        <a href="#coupleDashboard">Our World</a>
+    </nav>
+
+    <button id="logoutButton" class="logout-button hidden">
+        Sign out
+    </button>
+</header>
+
+<main id="home">
+
+    <!-- HERO SECTION -->
+    <section class="hero romantic-hero">
+
+        <div class="hero-copy">
+            <p class="eyebrow">A LITTLE WORLD MADE FOR TWO</p>
+
+            <h1>Ashok <span>♥</span> Faith</h1>
+
+            <p class="hero-script">
+                Together, in every season.
+            </p>
+
+            <p class="hero-text">
+                Two hearts, one beautiful story. A place for our memories,
+                our laughter, our little surprises, and all the moments
+                still waiting for us.
+            </p>
+
+            <a href="#ourStory" class="primary-button">
+                Step into our world <span aria-hidden="true">♡</span>
+            </a>
+        </div>
+
+        <div class="hero-photo-wrap">
+            <img
+                class="hero-photo"
+                src="images/our-story-together.jpg"
+                alt="Ashok and Faith together"
+            >
+
+            <span class="photo-heart photo-heart-one" aria-hidden="true">♥</span>
+            <span class="photo-heart photo-heart-two" aria-hidden="true">♡</span>
+
+            <p class="photo-caption">
+                My favourite place is beside you.
+            </p>
+        </div>
+
+        <div class="hero-flourish" aria-hidden="true">
+            ♡ &nbsp; Always and forever &nbsp; ♡
+        </div>
+
+    </section>
+
+
+    <!-- OUR STORY -->
+    <section class="journey romantic-section" id="ourStory">
+
+        <p class="eyebrow">OUR JOURNEY</p>
+
+        <h2>One love. A thousand little moments.</h2>
+
+        <p class="section-description">
+            Our beautiful journey began on
+            <strong>10 September 2025.</strong>
+            Every day since has become another page in our story.
+        </p>
+
+        <div class="story-photo-grid">
+
+            <figure class="story-photo story-photo-tall">
+                <img
+                    src="images/couple-selfie.jpg"
+                    alt="Ashok and Faith sharing a happy moment"
+                >
+                <figcaption>Little moments, big memories.</figcaption>
+            </figure>
+
+            <figure class="story-photo">
+                <img
+                    src="images/close-moment.jpg"
+                    alt="Ashok and Faith looking at each other"
+                >
+                <figcaption>Still choosing you.</figcaption>
+            </figure>
+
+            <figure class="story-photo">
+                <img
+                    src="images/couple-selfie-2.jpg"
+                    alt="A happy selfie of Ashok and Faith"
+                >
+                <figcaption>My favourite person.</figcaption>
+            </figure>
+
+        </div>
+
+        <div class="counter-card">
+            <span class="heart">♥</span>
+
+            <p>We've been writing our story for</p>
+
+            <h2 id="daysTogether">0</h2>
+
+            <p>beautiful days and counting...</p>
+        </div>
+
+    </section>
+
+
+    <!-- ACCOUNT SECTION -->
+    <section class="account-section romantic-section" id="accountSection">
+
+        <p class="eyebrow">OUR PRIVATE SPACE</p>
+
+        <h2>A little world, just for us</h2>
+
+        <p class="section-description">
+            Create your account or sign in to open our private corner
+            of the world.
+        </p>
+
+        <div id="authMessage" class="message hidden"></div>
+
+        <div class="auth-grid">
+
+            <form id="signupForm" class="form-card">
+
+                <h3>Begin our little story</h3>
+
+                <label for="signupEmail">Email address</label>
+
+                <input
+                    type="email"
+                    id="signupEmail"
+                    placeholder="Your email address"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="signupPassword">Password</label>
+
+                <input
+                    type="password"
+                    id="signupPassword"
+                    placeholder="At least 8 characters"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button type="submit" class="primary-button full-button">
+                    Create account ♥
+                </button>
+
+            </form>
+
+
+            <form id="loginForm" class="form-card">
+
+                <h3>Welcome back, love</h3>
+
+                <label for="loginEmail">Email address</label>
+
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Your email address"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="loginPassword">Password</label>
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit" class="primary-button full-button">
+                    Come on in ♥
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- PRIVATE SPACE -->
+    <section id="privateSpace" class="private-section hidden">
+
+        <div class="section-intro">
+
+            <p class="eyebrow">WELCOME TO FAYLUIZ</p>
+
+            <h2 id="welcomeHeading">Our little world</h2>
+
+            <p id="signedInEmail" class="section-description"></p>
+
+        </div>
+
+
+        <!-- CREATE OR JOIN COUPLE -->
+        <div id="coupleSetup" class="auth-grid">
+
+            <div class="form-card">
+
+                <h3>Create our shared space</h3>
+
+                <p>
+                    One of you can create the space and receive
+                    an invitation code for the other.
+                </p>
+
+                <form id="createCoupleForm">
+
+                    <label for="coupleName">
+                        Give your space a name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="coupleName"
+                        value="Ashok & Faith"
+                        maxlength="60"
+                        required
+                    >
+
+                    <button type="submit" class="primary-button full-button">
+                        Create our space ♥
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <div class="form-card">
+
+                <h3>Join your favourite person</h3>
+
+                <p>
+                    Already have an invitation code?
+                    Enter it below to join your partner.
+                </p>
+
+                <form id="joinCoupleForm">
+
+                    <label for="inviteCode">Invitation code</label>
+
+                    <input
+                        type="text"
+                        id="inviteCode"
+                        placeholder="Enter your 16-character code"
+                        minlength="16"
+                        maxlength="16"
+                        required
+                    >
+
+                    <button type="submit" class="primary-button full-button">
+                        Join our space ♥
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <!-- COUPLE DASHBOARD -->
+        <div id="coupleDashboard" class="hidden">
+
+            <div class="form-card couple-card">
+
+                <p class="eyebrow">YOUR SHARED SPACE</p>
+
+                <h2 id="coupleNameDisplay">Ashok & Faith</h2>
+
+                <p>
+                    Two hearts, connected in one private place. ❤️
+                </p>
+
+                <div class="invite-box">
+
+                    <p>Your invitation code</p>
+
+                    <strong id="inviteCodeDisplay"></strong>
+
+                    <button id="copyInviteButton" class="secondary-button">
+                        Copy invitation code
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- FEATURE CARDS -->
+            <div class="dashboard-heading">
+
+                <p class="eyebrow">LITTLE THINGS WE SHARE</p>
+
+                <h2>Our world, our memories</h2>
+
+            </div>
+
+
+            <div class="feature-grid">
+
+                <div class="feature-card">
+                    <span>💬</span>
+                    <h3>Private Chat</h3>
+                    <p>
+                        Little talks, silly moments, and words meant only for us.
+                    </p>
+                    <a href="#chatSection" class="primary-button">
+                        Open our chat
+                    </a>
+                </div>
+
+
+                <div class="feature-card">
+                    <span>💌</span>
+                    <h3>Love Notes</h3>
+                    <p>
+                        Leave a little reminder of how much we mean to each other.
+                    </p>
+                    <a href="#loveNotesSection" class="primary-button">
+                        Read our notes
+                    </a>
+                </div>
+
+
+                <div class="feature-card">
+                    <span>📸</span>
+                    <h3>Our Memories</h3>
+                    <p>
+                        A growing gallery of the moments we never want to forget.
+                    </p>
+                    <a href="#memoriesSection" class="primary-button">
+                        Visit memories
+                    </a>
+                </div>
+
+
+                <div class="feature-card">
+                    <span>🗓️</span>
+                    <h3>Date Planner</h3>
+                    <p>
+                        Dream up our next date and all the adventures ahead.
+                    </p>
+                    <a href="#datePlannerSection" class="primary-button">
+                        Plan a date
+                    </a>
+                </div>
+
+
+                <div class="feature-card">
+                    <span>🎁</span>
+                    <h3>Secret Surprises</h3>
+                    <p>
+                        Sweet messages waiting for their perfect moment.
+                    </p>
+                    <a href="#surprisesSection" class="primary-button">
+                        Make a surprise
+                    </a>
+                </div>
+
+            </div>
+
+
+            <!-- PRIVATE CHAT -->
+            <section id="chatSection" class="chat-section">
+
+                <p class="eyebrow">JUST BETWEEN US</p>
+
+                <h2>Our Private Chat 💬</h2>
+
+                <p class="section-description">
+                    A little place for our everyday conversations. ❤️
+                </p>
+
+                <div class="chat-container">
+
+                    <div class="chat-header">
+
+                        <span class="chat-heart">♥</span>
+
+                        <div>
+                            <h3>Us, always</h3>
+                            <p>Our private conversation</p>
+                        </div>
+
+                    </div>
+
+                    <div
+                        id="chatMessages"
+                        class="chat-messages"
+                        aria-live="polite"
+                        aria-label="Private conversation"
+                    >
+                        <p class="empty-notes">
+                            Your conversation will appear here. ❤️
+                        </p>
+                    </div>
+
+                    <div
+                        id="chatMessageStatus"
+                        class="message hidden"
+                        aria-live="polite"
+                    ></div>
+
+                    <form id="chatForm" class="chat-form">
+
+                        <label for="chatInput">Write a message</label>
+
+                        <textarea
+                            id="chatInput"
+                            rows="2"
+                            maxlength="5000"
+                            placeholder="Say something to your favourite person..."
+                            required
+                        ></textarea>
+
+                        <div class="chat-form-footer">
+
+                            <small>Maximum 5,000 characters</small>
+
+                            <button
+                                type="submit"
+                                id="sendChatButton"
+                                class="primary-button"
+                            >
+                                Send with love ♥
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+
+            <!-- LOVE NOTES -->
+            <section id="loveNotesSection" class="love-notes-section">
+
+                <p class="eyebrow">WORDS FROM THE HEART</p>
+
+                <h2>Our Love Notes 💌</h2>
+
+                <p class="section-description">
+                    Little words that make an ordinary day feel special.
+                </p>
+
+                <form id="noteForm" class="note-form">
+
+                    <label for="noteContent">
+                        Write something special
+                    </label>
+
+                    <textarea
+                        id="noteContent"
+                        maxlength="2000"
+                        rows="5"
+                        placeholder="Write a little something from your heart..."
+                        required
+                    ></textarea>
+
+                    <div class="note-form-footer">
+
+                        <small>Maximum 2,000 characters</small>
+
+                        <button
+                            type="submit"
+                            id="saveNoteButton"
+                            class="primary-button"
+                        >
+                            Send love note ♥
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <div id="notesMessage" class="message hidden"></div>
+
+                <div class="notes-heading">
+                    <h3>Messages from our hearts</h3>
+                </div>
+
+                <div id="notesList" class="notes-list">
+                    <p class="empty-notes">
+                        Your love notes will appear here. ❤️
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- MEMORIES -->
+            <section id="memoriesSection" class="memories-section">
+
+                <p class="eyebrow">OUR BEAUTIFUL MOMENTS</p>
+
+                <h2>Our Memories 📸</h2>
+
+                <p class="section-description">
+                    Every picture holds a feeling.
+                    Every moment belongs to our story.
+                </p>
+
+                <form id="memoryForm" class="memory-form">
+
+                    <h3>Save a special moment ❤️</h3>
+
+                    <label for="memoryCaption">
+                        Give this memory a caption
+                    </label>
+
+                    <textarea
+                        id="memoryCaption"
+                        maxlength="500"
+                        rows="3"
+                        placeholder="Where were we? What made this moment special?"
+                    ></textarea>
+
+                    <label for="memoryImage">
+                        Choose a photo
+                    </label>
+
+                    <input
+                        type="file"
+                        id="memoryImage"
+                        accept="image/jpeg,image/png,image/webp"
+                        required
+                    >
+
+                    <small class="upload-hint">
+                        JPG, PNG or WebP. Maximum file size: 5 MB.
+                    </small>
+
+                    <button
+                        type="submit"
+                        id="saveMemoryButton"
+                        class="primary-button full-button"
+                    >
+                        Save our memory ♥
+                    </button>
+
+                </form>
+
+                <div id="memoryMessage" class="message hidden"></div>
+
+                <div class="memories-heading">
+                    <h3>Our collection of moments</h3>
+                </div>
+
+                <div id="memoriesList" class="memories-grid">
+                    <p class="empty-notes">
+                        Your special memories will appear here. ❤️
+                    </p>
+                </div>
+
+
+                <!-- MEMORY PHOTO VIEWER -->
+                <div
+                    id="memoryViewer"
+                    class="memory-viewer hidden"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Memory photo viewer"
+                >
+
+                    <button
+                        type="button"
+                        id="closeMemoryViewer"
+                        class="close-memory-viewer"
+                        aria-label="Close photo viewer"
+                    >
+                        &times;
+                    </button>
+
+                    <img
+                        id="memoryViewerImage"
+                        src=""
+                        alt="Our special memory"
+                    >
+
+                    <p id="memoryViewerCaption"></p>
+
+                </div>
+
+            </section>
+
+
+            <!-- DATE PLANNER -->
+            <section id="datePlannerSection" class="date-planner-section">
+
+                <p class="eyebrow">MAKING MORE MEMORIES</p>
+
+                <h2>Our Date Planner 🗓️</h2>
+
+                <p class="section-description">
+                    Let's plan beautiful moments and make more memories together.
+                </p>
+
+                <form id="datePlanForm" class="form-card date-plan-form">
+
+                    <h3>Plan something special ❤️</h3>
+
+                    <label for="planTitle">
+                        What are we planning?
+                    </label>
+
+                    <input
+                        type="text"
+                        id="planTitle"
+                        maxlength="150"
+                        placeholder="e.g. Our Movie Night"
+                        required
+                    >
+
+                    <label for="planDate">Date and time</label>
+
+                    <input
+                        type="datetime-local"
+                        id="planDate"
+                        required
+                    >
+
+                    <label for="planLocation">
+                        Where will it happen?
+                    </label>
+
+                    <input
+                        type="text"
+                        id="planLocation"
+                        maxlength="200"
+                        placeholder="e.g. Our favourite restaurant"
+                    >
+
+                    <label for="planNotes">Special notes</label>
+
+                    <textarea
+                        id="planNotes"
+                        rows="4"
+                        maxlength="2000"
+                        placeholder="Add anything important about our plan..."
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        id="saveDatePlanButton"
+                        class="primary-button full-button"
+                    >
+                        Save our date ♥
+                    </button>
+
+                </form>
+
+                <div id="datePlanMessage" class="message hidden"></div>
+
+                <div class="date-plans-heading">
+
+                    <h3>Our Upcoming Plans 💕</h3>
+
+                    <p>
+                        All the special things we are looking forward to.
+                    </p>
+
+                </div>
+
+                <div id="datePlansList" class="date-plans-list">
+                    <p class="empty-notes">
+                        Our upcoming dates will appear here. ❤️
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- SECRET SURPRISES -->
+            <section id="surprisesSection" class="surprises-section">
+
+                <p class="eyebrow">A LITTLE MAGIC FOR US</p>
+
+                <h2>Our Secret Surprises 🎁</h2>
+
+                <p class="section-description">
+                    Some messages are worth waiting for. Prepare a surprise
+                    and choose when your partner gets to discover it. ❤️
+                </p>
+
+                <form id="surpriseForm" class="form-card surprise-form">
+
+                    <h3>Create a special surprise 💝</h3>
+
+                    <label for="surpriseTitle">
+                        Give your surprise a title
+                    </label>
+
+                    <input
+                        type="text"
+                        id="surpriseTitle"
+                        maxlength="150"
+                        placeholder="e.g. A message for my favourite person"
+                        required
+                    >
+
+                    <label for="surpriseMessage">
+                        Write your secret message
+                    </label>
+
+                    <textarea
+                        id="surpriseMessage"
+                        maxlength="2000"
+                        rows="6"
+                        placeholder="Write something beautiful for your partner..."
+                        required
+                    ></textarea>
+
+                    <label for="surpriseRevealAt">
+                        When should your partner discover it?
+                    </label>
+
+                    <input
+                        type="datetime-local"
+                        id="surpriseRevealAt"
+                        required
+                    >
+
+                    <small class="upload-hint">
+                        Your partner will only be able to read this surprise
+                        after the reveal date and time.
+                    </small>
+
+                    <button
+                        type="submit"
+                        id="saveSurpriseButton"
+                        class="primary-button full-button"
+                    >
+                        Create my surprise 🎁
+                    </button>
+
+                </form>
+
+                <div
+                    id="surprisesMessage"
+                    class="message hidden"
+                    aria-live="polite"
+                ></div>
+
+                <div class="surprises-heading">
+
+                    <h3>Our Little Surprises 💕</h3>
+
+                    <p>
+                        Secret messages waiting for their special moment.
+                    </p>
+
+                </div>
+
+                <div id="surprisesList" class="surprises-list">
+                    <p class="empty-notes">
+                        Your special surprises will appear here. 🎁
+                    </p>
+                </div>
+
+            </section>
+
+        </div>
+
+        <div id="privateMessage" class="message hidden"></div>
+
+    </section>
+
+</main>
+
+
+<!-- FOOTER -->
+<footer class="romantic-footer">
+
+    <p class="footer-heart">♡</p>
+
+    <p>Made with love, for our love.</p>
+
+    <p>Ashok & Faith</p>
+
+    <small>
+        Our story. Our memories. Our forever little world.
+    </small>
+
+</footer>
+
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
