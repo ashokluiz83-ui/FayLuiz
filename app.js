@@ -1,4 +1,3 @@
-
 import { createClient } from
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -19,6 +18,12 @@ const noteForm = document.getElementById("noteForm");
 const memoryForm = document.getElementById("memoryForm");
 const datePlanForm = document.getElementById("datePlanForm");
 const surpriseForm = document.getElementById("surpriseForm");
+
+const chatForm = document.getElementById("chatForm");
+const chatInput = document.getElementById("chatInput");
+const chatMessages = document.getElementById("chatMessages");
+const chatMessageStatus = document.getElementById("chatMessageStatus");
+const sendChatButton = document.getElementById("sendChatButton");
 
 const authMessage = document.getElementById("authMessage");
 const privateMessage = document.getElementById("privateMessage");
@@ -42,6 +47,11 @@ const memoryCaption = document.getElementById("memoryCaption");
 const memoryImage = document.getElementById("memoryImage");
 const saveMemoryButton = document.getElementById("saveMemoryButton");
 
+const memoryViewer = document.getElementById("memoryViewer");
+const memoryViewerImage = document.getElementById("memoryViewerImage");
+const memoryViewerCaption = document.getElementById("memoryViewerCaption");
+const closeMemoryViewer = document.getElementById("closeMemoryViewer");
+
 const datePlansList = document.getElementById("datePlansList");
 const planTitle = document.getElementById("planTitle");
 const planDate = document.getElementById("planDate");
@@ -59,7 +69,72 @@ const logoutButton = document.getElementById("logoutButton");
 
 let currentUser = null;
 let currentCouple = null;
+
 let surpriseRefreshTimer = null;
+let chatRefreshTimer = null;
+let chatLoading = false;
+let lastFocusedMemoryImage = null;
+
+// ==================================================
+// MEMORY PHOTO VIEWER
+// ==================================================
+
+function openMemoryViewer(imageUrl, caption, sourceImage) {
+    if (!memoryViewer || !memoryViewerImage || !memoryViewerCaption) {
+        return;
+    }
+
+    lastFocusedMemoryImage = sourceImage || null;
+
+    memoryViewerImage.src = imageUrl;
+    memoryViewerImage.alt = caption || "Our special memory";
+    memoryViewerCaption.textContent =
+        caption || "A beautiful moment together. ❤️";
+
+    memoryViewer.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+
+    if (closeMemoryViewer) {
+        closeMemoryViewer.focus();
+    }
+}
+
+function closeMemoryPhotoViewer() {
+    if (!memoryViewer || !memoryViewerImage) {
+        return;
+    }
+
+    memoryViewer.classList.add("hidden");
+    memoryViewerImage.src = "";
+    memoryViewerCaption.textContent = "";
+    document.body.style.overflow = "";
+
+    if (lastFocusedMemoryImage && document.contains(lastFocusedMemoryImage)) {
+        lastFocusedMemoryImage.focus();
+    }
+
+    lastFocusedMemoryImage = null;
+}
+
+if (closeMemoryViewer) {
+    closeMemoryViewer.addEventListener("click", closeMemoryPhotoViewer);
+}
+
+if (memoryViewer) {
+    memoryViewer.addEventListener("click", (event) => {
+        if (event.target === memoryViewer) {
+            closeMemoryPhotoViewer();
+        }
+    });
+}
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" &&
+        memoryViewer &&
+        !memoryViewer.classList.contains("hidden")) {
+        closeMemoryPhotoViewer();
+    }
+});
 
 // ==================================================
 // RELATIONSHIP COUNTER
@@ -84,6 +159,8 @@ updateRelationshipCounter();
 // ==================================================
 
 function showMessage(element, message, isError = false) {
+    if (!element) return;
+
     element.textContent = message;
     element.classList.remove("hidden", "error");
 
@@ -93,6 +170,8 @@ function showMessage(element, message, isError = false) {
 }
 
 function hideMessage(element) {
+    if (!element) return;
+
     element.textContent = "";
     element.classList.add("hidden");
     element.classList.remove("error");
@@ -119,12 +198,18 @@ updateSurpriseDateMinimum();
 // ==================================================
 
 function showLoggedOut() {
+    closeMemoryPhotoViewer();
     currentUser = null;
     currentCouple = null;
 
     if (surpriseRefreshTimer) {
         clearInterval(surpriseRefreshTimer);
         surpriseRefreshTimer = null;
+    }
+
+    if (chatRefreshTimer) {
+        clearInterval(chatRefreshTimer);
+        chatRefreshTimer = null;
     }
 
     accountSection.classList.remove("hidden");
@@ -137,11 +222,18 @@ function showLoggedOut() {
     hideMessage(memoryMessage);
     hideMessage(datePlanMessage);
     hideMessage(surprisesMessage);
+    hideMessage(chatMessageStatus);
 
     notesList.replaceChildren();
     memoriesList.replaceChildren();
     datePlansList.replaceChildren();
     surprisesList.replaceChildren();
+
+    if (chatMessages) {
+        chatMessages.replaceChildren();
+    }
+
+    chatLoading = false;
 }
 
 // ==================================================
@@ -171,6 +263,7 @@ async function showLoggedIn(user) {
 // ==================================================
 
 async function loadCouple() {
+    closeMemoryPhotoViewer();
     coupleSetup.classList.add("hidden");
     coupleDashboard.classList.add("hidden");
 
@@ -181,15 +274,27 @@ async function loadCouple() {
         surpriseRefreshTimer = null;
     }
 
+    if (chatRefreshTimer) {
+        clearInterval(chatRefreshTimer);
+        chatRefreshTimer = null;
+    }
+
+    chatLoading = false;
+
     notesList.replaceChildren();
     memoriesList.replaceChildren();
     datePlansList.replaceChildren();
     surprisesList.replaceChildren();
 
+    if (chatMessages) {
+        chatMessages.replaceChildren();
+    }
+
     hideMessage(notesMessage);
     hideMessage(memoryMessage);
     hideMessage(datePlanMessage);
     hideMessage(surprisesMessage);
+    hideMessage(chatMessageStatus);
 
     try {
         const { data: membership, error: membershipError } =
@@ -233,12 +338,19 @@ async function loadCouple() {
         await loadMemories();
         await loadDatePlans();
         await loadSurprises();
+        await loadChatMessages();
 
         surpriseRefreshTimer = setInterval(() => {
             if (currentUser && currentCouple) {
                 loadSurprises();
             }
         }, 60000);
+
+        chatRefreshTimer = setInterval(() => {
+            if (currentUser && currentCouple) {
+                loadChatMessages();
+            }
+        }, 5000);
 
     } catch (error) {
         showMessage(
@@ -435,6 +547,168 @@ async function deleteNote(noteId) {
         );
     }
 }
+// ==================================================
+// PRIVATE CHAT
+// ==================================================
+
+async function loadChatMessages() {
+    if (!currentUser || !currentCouple || !chatMessages) return;
+
+    if (chatLoading) return;
+
+    chatLoading = true;
+
+    const wasNearBottom =
+        chatMessages.scrollHeight -
+        chatMessages.scrollTop -
+        chatMessages.clientHeight < 100;
+
+    try {
+        const { data: messages, error } = await supabase
+            .from("messages")
+            .select("id, sender_id, content, created_at")
+            .eq("couple_id", currentCouple.id)
+            .order("created_at", { ascending: false })
+            .limit(100);
+
+        if (error) throw error;
+
+        chatMessages.replaceChildren();
+
+        if (!messages || messages.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "empty-notes";
+            emptyMessage.textContent =
+                "Your conversation starts here. Send your first message! ❤️";
+
+            chatMessages.appendChild(emptyMessage);
+            return;
+        }
+
+        // Display messages in chronological order.
+        messages.reverse();
+
+        messages.forEach((message) => {
+            const isMine = message.sender_id === currentUser.id;
+
+            const bubble = document.createElement("article");
+            bubble.className = isMine
+                ? "chat-message own-message"
+                : "chat-message";
+
+            const author = document.createElement("span");
+            author.className = "chat-message-author";
+            author.textContent = isMine ? "You ❤️" : "Your partner ❤️";
+
+            const content = document.createElement("p");
+            content.className = "chat-message-content";
+            content.textContent = message.content;
+
+            const time = document.createElement("time");
+            time.className = "chat-message-time";
+
+            const createdDate = new Date(message.created_at);
+
+            if (!Number.isNaN(createdDate.getTime())) {
+                time.dateTime = createdDate.toISOString();
+                time.textContent = createdDate.toLocaleString([], {
+                    dateStyle: "short",
+                    timeStyle: "short"
+                });
+            } else {
+                time.textContent = "";
+            }
+
+            bubble.appendChild(author);
+            bubble.appendChild(content);
+            bubble.appendChild(time);
+
+            chatMessages.appendChild(bubble);
+        });
+
+        if (wasNearBottom) {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        hideMessage(chatMessageStatus);
+
+    } catch (error) {
+        showMessage(
+            chatMessageStatus,
+            "Could not load your messages: " + error.message,
+            true
+        );
+    } finally {
+        chatLoading = false;
+    }
+}
+
+// SEND A CHAT MESSAGE
+if (chatForm) {
+    chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        hideMessage(chatMessageStatus);
+
+        if (!currentUser || !currentCouple) {
+            showMessage(
+                chatMessageStatus,
+                "Please sign in and join your shared space first.",
+                true
+            );
+            return;
+        }
+
+        const content = chatInput.value.trim();
+
+        if (!content) {
+            showMessage(
+                chatMessageStatus,
+                "Please type a message before sending.",
+                true
+            );
+            return;
+        }
+
+        if (content.length > 5000) {
+            showMessage(
+                chatMessageStatus,
+                "Your message is too long. Maximum length is 5,000 characters.",
+                true
+            );
+            return;
+        }
+
+        sendChatButton.disabled = true;
+        sendChatButton.textContent = "Sending...";
+
+        try {
+            const { error } = await supabase
+                .from("messages")
+                .insert({
+                    couple_id: currentCouple.id,
+                    sender_id: currentUser.id,
+                    content: content
+                });
+
+            if (error) throw error;
+
+            chatForm.reset();
+
+            await loadChatMessages();
+
+        } catch (error) {
+            showMessage(
+                chatMessageStatus,
+                "Could not send your message: " + error.message,
+                true
+            );
+        } finally {
+            sendChatButton.disabled = false;
+            sendChatButton.textContent = "Send Message ❤️";
+        }
+    });
+}
 
 // ==================================================
 // MEMORIES
@@ -596,6 +870,36 @@ async function loadMemories() {
             image.src = signedImage.signedUrl;
             image.alt = memory.caption || "A special FayLuiz memory";
             image.loading = "lazy";
+            image.tabIndex = 0;
+            image.setAttribute("role", "button");
+            image.setAttribute(
+                "aria-label",
+                "Open memory: " +
+                (memory.caption || "A beautiful moment together")
+            );
+
+            const viewerCaption =
+                memory.caption || "A beautiful moment together. ❤️";
+
+            image.addEventListener("click", () => {
+                openMemoryViewer(
+                    signedImage.signedUrl,
+                    viewerCaption,
+                    image
+                );
+            });
+
+            image.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+
+                    openMemoryViewer(
+                        signedImage.signedUrl,
+                        viewerCaption,
+                        image
+                    );
+                }
+            });
 
             const details = document.createElement("div");
             details.className = "memory-details";
@@ -835,8 +1139,8 @@ async function loadDatePlans() {
             author.className = "date-plan-author";
             author.textContent =
                 plan.user_id === currentUser.id
-                    ? "Added by you ❤️"
-                    : "Added by your partner ❤️";
+                    ? "Planned by you ❤️"
+                    : "Planned by your partner ❤️";
 
             card.appendChild(title);
             card.appendChild(date);
@@ -859,8 +1163,8 @@ async function loadDatePlans() {
             if (plan.user_id === currentUser.id) {
                 const deleteButton = document.createElement("button");
                 deleteButton.type = "button";
-                deleteButton.className = "delete-date-plan-button";
-                deleteButton.textContent = "Delete this plan";
+                deleteButton.className = "delete-plan-button";
+                deleteButton.textContent = "Delete my plan";
 
                 deleteButton.addEventListener("click", async () => {
                     await deleteDatePlan(plan.id);
@@ -916,7 +1220,6 @@ async function deleteDatePlan(planId) {
         );
     }
 }
-
 // ==================================================
 // SURPRISES
 // ==================================================

@@ -208,6 +208,18 @@
             <div class="feature-grid">
 
                 <div class="feature-card">
+                    <span>💬</span>
+                    <h3>Private Chat</h3>
+                    <p>
+                        Talk to each other privately,
+                        whenever you want.
+                    </p>
+                    <a href="#chatSection" class="primary-button">
+                        Open Private Chat
+                    </a>
+                </div>
+
+                <div class="feature-card">
                     <span>💌</span>
                     <h3>Love Notes</h3>
                     <p>
@@ -256,6 +268,74 @@
                 </div>
 
             </div>
+
+            <!-- PRIVATE CHAT -->
+
+            <section id="chatSection" class="chat-section">
+
+                <p class="eyebrow">JUST BETWEEN US</p>
+                <h2>Our Private Chat 💬</h2>
+
+                <p class="section-description">
+                    A little place for our everyday conversations. ❤️
+                </p>
+
+                <div class="chat-container">
+
+                    <div class="chat-header">
+                        <span class="chat-heart">♥</span>
+                        <div>
+                            <h3>Us, always</h3>
+                            <p>Our private conversation</p>
+                        </div>
+                    </div>
+
+                    <div
+                        id="chatMessages"
+                        class="chat-messages"
+                        aria-live="polite"
+                        aria-label="Private conversation"
+                    >
+                        <p class="empty-notes">
+                            Your conversation will appear here. ❤️
+                        </p>
+                    </div>
+
+                    <div
+                        id="chatMessageStatus"
+                        class="message hidden"
+                        aria-live="polite"
+                    ></div>
+
+                    <form id="chatForm" class="chat-form">
+
+                        <label for="chatInput">Write a message</label>
+
+                        <textarea
+                            id="chatInput"
+                            rows="2"
+                            maxlength="5000"
+                            placeholder="Say something to your favourite person..."
+                            required
+                        ></textarea>
+
+                        <div class="chat-form-footer">
+                            <small>Maximum 5,000 characters</small>
+
+                            <button
+                                type="submit"
+                                id="sendChatButton"
+                                class="primary-button"
+                            >
+                                Send Message ❤️
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </section>
 
             <!-- LOVE NOTES -->
 
@@ -371,6 +451,35 @@
                     <p class="empty-notes">
                         Your special memories will appear here. ❤️
                     </p>
+                </div>
+
+                <!-- MEMORY PHOTO VIEWER -->
+
+                <div
+                    id="memoryViewer"
+                    class="memory-viewer hidden"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Memory photo viewer"
+                >
+
+                    <button
+                        type="button"
+                        id="closeMemoryViewer"
+                        class="close-memory-viewer"
+                        aria-label="Close photo viewer"
+                    >
+                        &times;
+                    </button>
+
+                    <img
+                        id="memoryViewerImage"
+                        src=""
+                        alt="Our special memory"
+                    >
+
+                    <p id="memoryViewerCaption"></p>
+
                 </div>
 
             </section>
