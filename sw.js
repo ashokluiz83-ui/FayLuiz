@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fayluiz-v7";
+const CACHE_NAME = "fayluiz-v8";
 
 const APP_FILES = [
     "./",
@@ -12,7 +12,7 @@ const APP_FILES = [
     "./icons/icon-512.png"
 ];
 
-// Install the new service worker
+// INSTALL
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
@@ -21,7 +21,7 @@ self.addEventListener("install", (event) => {
     );
 });
 
-// Activate the new service worker
+// ACTIVATE
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys()
@@ -36,7 +36,7 @@ self.addEventListener("activate", (event) => {
     );
 });
 
-// Fetch files using a network-first strategy
+// FETCH
 self.addEventListener("fetch", (event) => {
     const request = event.request;
 
@@ -46,7 +46,7 @@ self.addEventListener("fetch", (event) => {
 
     const url = new URL(request.url);
 
-    // Do not cache requests to Supabase or other websites
+    // Never cache external requests, including Supabase.
     if (url.origin !== self.location.origin) {
         return;
     }
@@ -76,10 +76,13 @@ self.addEventListener("fetch", (event) => {
                     return caches.match("./index.html");
                 }
 
-                return new Response("Offline - file unavailable.", {
-                    status: 503,
-                    statusText: "Service Unavailable"
-                });
+                return new Response(
+                    "Offline - file unavailable.",
+                    {
+                        status: 503,
+                        statusText: "Service Unavailable"
+                    }
+                );
             })
     );
 });

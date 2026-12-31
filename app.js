@@ -1,4 +1,3 @@
-
 import { createClient } from
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -363,9 +362,14 @@ async function loadCouple() {
 }
 
 // ==================================================
-// LOVE NOTES
+
+// ==================================================
+// LOVE NOTES — CREATE, EDIT, LOAD AND DELETE
 // ==================================================
 
+let editingNoteId = null;
+
+// CREATE A LOVE NOTE
 noteForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -420,12 +424,15 @@ noteForm.addEventListener("submit", async (event) => {
             "Could not send your love note: " + error.message,
             true
         );
+
     } finally {
         saveNoteButton.disabled = false;
         saveNoteButton.textContent = "Send Love Note ♥";
     }
 });
 
+
+// LOAD LOVE NOTES
 async function loadNotes() {
     if (!currentUser || !currentCouple) return;
 
@@ -434,6 +441,7 @@ async function loadNotes() {
     const loadingMessage = document.createElement("p");
     loadingMessage.className = "empty-notes";
     loadingMessage.textContent = "Loading your love notes...";
+
     notesList.appendChild(loadingMessage);
 
     try {
@@ -466,6 +474,7 @@ async function loadNotes() {
 
             const author = document.createElement("strong");
             author.className = "note-author";
+
             author.textContent =
                 note.user_id === currentUser.id
                     ? "You ❤️"
@@ -475,6 +484,7 @@ async function loadNotes() {
             date.className = "note-date";
 
             const createdDate = new Date(note.created_at);
+
             date.dateTime = createdDate.toISOString();
             date.textContent = createdDate.toLocaleString();
 
@@ -488,7 +498,21 @@ async function loadNotes() {
             noteCard.appendChild(noteHeader);
             noteCard.appendChild(message);
 
+            // ONLY THE AUTHOR CAN EDIT OR DELETE THEIR NOTE
             if (note.user_id === currentUser.id) {
+
+                const actions = document.createElement("div");
+                actions.className = "note-actions";
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-note-button";
+                editButton.textContent = "Edit my note";
+
+                editButton.addEventListener("click", () => {
+                    showNoteEditor(note, noteCard);
+                });
+
                 const deleteButton = document.createElement("button");
                 deleteButton.type = "button";
                 deleteButton.className = "delete-note-button";
@@ -498,7 +522,10 @@ async function loadNotes() {
                     await deleteNote(note.id);
                 });
 
-                noteCard.appendChild(deleteButton);
+                actions.appendChild(editButton);
+                actions.appendChild(deleteButton);
+
+                noteCard.appendChild(actions);
             }
 
             notesList.appendChild(noteCard);
@@ -515,6 +542,150 @@ async function loadNotes() {
     }
 }
 
+
+// SHOW THE NOTE EDITOR
+function showNoteEditor(note, noteCard) {
+    if (!currentUser || note.user_id !== currentUser.id) {
+        showMessage(
+            notesMessage,
+            "You can only edit notes you created.",
+            true
+        );
+        return;
+    }
+
+    if (editingNoteId !== null) {
+        showMessage(
+            notesMessage,
+            "Please finish or cancel your current edit first.",
+            true
+        );
+        return;
+    }
+
+    editingNoteId = note.id;
+
+    const editor = document.createElement("div");
+    editor.className = "note-editor";
+
+    const label = document.createElement("label");
+    label.textContent = "Edit your love note";
+
+    const textarea = document.createElement("textarea");
+    textarea.className = "edit-note-input";
+    textarea.value = note.content;
+    textarea.maxLength = 2000;
+    textarea.rows = 5;
+    textarea.required = true;
+
+    const buttons = document.createElement("div");
+    buttons.className = "note-edit-actions";
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.className = "save-note-edit-button";
+    saveButton.textContent = "Save Changes ❤️";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "cancel-note-edit-button";
+    cancelButton.textContent = "Cancel";
+
+    saveButton.addEventListener("click", async () => {
+        await updateNote(note.id, textarea.value, saveButton, cancelButton);
+    });
+
+    cancelButton.addEventListener("click", () => {
+        editingNoteId = null;
+        loadNotes();
+    });
+
+    buttons.appendChild(saveButton);
+    buttons.appendChild(cancelButton);
+
+    editor.appendChild(label);
+    editor.appendChild(textarea);
+    editor.appendChild(buttons);
+
+    noteCard.appendChild(editor);
+
+    textarea.focus();
+}
+
+
+// SAVE CHANGES TO AN EXISTING NOTE
+async function updateNote(noteId, newContent, saveButton, cancelButton) {
+    if (!currentUser || !currentCouple) return;
+
+    const content = newContent.trim();
+
+    if (!content) {
+        showMessage(
+            notesMessage,
+            "Your love note cannot be empty.",
+            true
+        );
+        return;
+    }
+
+    if (content.length > 2000) {
+        showMessage(
+            notesMessage,
+            "Your note is too long. Maximum length is 2,000 characters.",
+            true
+        );
+        return;
+    }
+
+    hideMessage(notesMessage);
+
+    saveButton.disabled = true;
+    cancelButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+        const { data, error } = await supabase
+            .from("notes")
+            .update({
+                content: content
+            })
+            .eq("id", noteId)
+            .eq("user_id", currentUser.id)
+            .eq("couple_id", currentCouple.id)
+            .select("id");
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            throw new Error(
+                "The note could not be updated. Check that you own this note."
+            );
+        }
+
+        editingNoteId = null;
+
+        showMessage(
+            notesMessage,
+            "Your love note has been updated successfully! ❤️"
+        );
+
+        await loadNotes();
+
+    } catch (error) {
+        showMessage(
+            notesMessage,
+            "Could not update your note: " + error.message,
+            true
+        );
+
+        saveButton.disabled = false;
+        cancelButton.disabled = false;
+        saveButton.textContent = "Save Changes ❤️";
+    }
+}
+
+
+// DELETE A LOVE NOTE
 async function deleteNote(noteId) {
     if (!currentUser || !currentCouple) return;
 
@@ -536,7 +707,10 @@ async function deleteNote(noteId) {
 
         if (error) throw error;
 
-        showMessage(notesMessage, "Your love note has been deleted.");
+        showMessage(
+            notesMessage,
+            "Your love note has been deleted."
+        );
 
         await loadNotes();
 
@@ -549,7 +723,6 @@ async function deleteNote(noteId) {
     }
 }
 
-// ==================================================
 // PRIVATE CHAT
 // ==================================================
 
@@ -710,7 +883,6 @@ if (chatForm) {
         }
     });
 }
-
 // ==================================================
 // MEMORIES — MULTIPLE PHOTOS, VIDEOS AND AUDIO
 // ==================================================
@@ -788,7 +960,6 @@ memoryForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    // Validate every file before uploading anything.
     try {
         files.forEach((file) => validateMemoryFile(file));
     } catch (error) {
@@ -807,7 +978,6 @@ memoryForm.addEventListener("submit", async (event) => {
     const memoryRecords = [];
 
     try {
-        // Upload files one at a time.
         for (let index = 0; index < files.length; index++) {
             const file = files[index];
 
@@ -848,7 +1018,6 @@ memoryForm.addEventListener("submit", async (event) => {
             });
         }
 
-        // Save all memory records together.
         showMessage(
             memoryMessage,
             "Saving your memories..."
@@ -872,7 +1041,6 @@ memoryForm.addEventListener("submit", async (event) => {
         await loadMemories();
 
     } catch (error) {
-        // Remove uploaded files if the batch could not be saved.
         if (uploadedPaths.length > 0) {
             const { error: cleanupError } = await supabase.storage
                 .from(STORAGE_BUCKET)
@@ -1149,7 +1317,6 @@ async function deleteMemory(memoryId, imagePath) {
         await loadMemories();
     }
 }
-
 // ==================================================
 // DATE PLANNER
 // ==================================================
@@ -1435,7 +1602,7 @@ surpriseForm.addEventListener("submit", async (event) => {
                 couple_id: currentCouple.id,
                 user_id: currentUser.id,
                 title: title,
-                content: message,
+                message: message,
                 reveal_at: revealDate.toISOString()
             });
 
@@ -1479,7 +1646,7 @@ async function loadSurprises() {
         const { data: surprises, error } = await supabase
             .from("surprises")
             .select(
-                "id, user_id, title, content, reveal_at, created_at"
+                "id, user_id, title, message, reveal_at, created_at"
             )
             .eq("couple_id", currentCouple.id)
             .order("reveal_at", { ascending: true });
@@ -1533,7 +1700,7 @@ async function loadSurprises() {
 
             const message = document.createElement("p");
             message.className = "surprise-content";
-            message.textContent = surprise.content;
+            message.textContent = surprise.message;
 
             if (!isMine || isRevealed) {
                 const revealedLabel = document.createElement("p");
@@ -1619,11 +1786,13 @@ async function deleteSurprise(surpriseId) {
         );
     }
 }
+// ==================================================
 
 // ==================================================
 // ACCOUNT AND SHARED SPACE
 // ==================================================
 
+// SIGN UP
 signupForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -1632,36 +1801,68 @@ signupForm.addEventListener("submit", async (event) => {
     const email = document.getElementById("signupEmail").value.trim();
     const password = document.getElementById("signupPassword").value;
 
+    if (!email || !password) {
+        showMessage(
+            authMessage,
+            "Please enter your email address and password.",
+            true
+        );
+        return;
+    }
+
+    if (password.length < 8) {
+        showMessage(
+            authMessage,
+            "Your password must contain at least 8 characters.",
+            true
+        );
+        return;
+    }
+
+    const submitButton = signupForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Creating your account...";
+
     try {
         const { data, error } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-                emailRedirectTo:
-                    window.location.origin + window.location.pathname
-            }
+            email: email,
+            password: password
         });
 
         if (error) throw error;
 
-        if (data.session) {
-            showMessage(authMessage, "Your account has been created!");
-            await showLoggedIn(data.user);
+        signupForm.reset();
+
+        if (data.session && data.user) {
+            showMessage(
+                authMessage,
+                "Your account has been created successfully! Welcome to FayLuiz."
+            );
         } else {
             showMessage(
                 authMessage,
-                "Account created! Please check your email for the confirmation link. Then return here and sign in."
+                "Your account has been created. Please check your email for a confirmation link before signing in."
             );
         }
 
-        signupForm.reset();
-
     } catch (error) {
-        showMessage(authMessage, error.message, true);
+        showMessage(
+            authMessage,
+            "Could not create your account: " + error.message,
+            true
+        );
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Create account";
     }
 });
 
-// SIGN IN
+
+// LOGIN
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -1670,169 +1871,334 @@ loginForm.addEventListener("submit", async (event) => {
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
 
+    if (!email || !password) {
+        showMessage(
+            authMessage,
+            "Please enter your email address and password.",
+            true
+        );
+        return;
+    }
+
+    const submitButton = loginForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Signing you in...";
+
     try {
-        const { data, error } =
-            await supabase.auth.signInWithPassword({
-                email,
-                password
-            });
+        const { error } = await supabase.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
 
         if (error) throw error;
 
         loginForm.reset();
-        await showLoggedIn(data.user);
+
+        showMessage(
+            authMessage,
+            "Welcome back to FayLuiz!"
+        );
 
     } catch (error) {
-        showMessage(authMessage, error.message, true);
+        showMessage(
+            authMessage,
+            "Could not sign you in: " + error.message,
+            true
+        );
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Come on in";
     }
 });
 
-// CREATE SHARED COUPLE SPACE
+
+// CREATE A SHARED COUPLE SPACE
 createCoupleForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     hideMessage(privateMessage);
 
-    const name = document.getElementById("coupleName").value.trim();
+    if (!currentUser) {
+        showMessage(
+            privateMessage,
+            "Please sign in before creating your shared space.",
+            true
+        );
+        return;
+    }
+
+    const coupleName = document
+        .getElementById("coupleName")
+        .value.trim();
+
+    if (!coupleName) {
+        showMessage(
+            privateMessage,
+            "Please give your shared space a name.",
+            true
+        );
+        return;
+    }
+
+    const submitButton = createCoupleForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Creating your space...";
 
     try {
+        // USE THE SECURE DATABASE FUNCTION
         const { data, error } = await supabase.rpc(
             "create_couple",
-            { p_name: name }
+            {
+                p_name: coupleName
+            }
         );
 
         if (error) throw error;
 
-        const result = Array.isArray(data) ? data[0] : data;
-
-        if (!result || !result.invite_code) {
-            throw new Error("The invitation code was not returned.");
+        if (!data || !data[0] || !data[0].couple_id) {
+            throw new Error(
+                "The shared space was not returned by the database."
+            );
         }
+
+        // LOAD THE NEWLY CREATED COUPLE
+        await loadCouple();
+
+        createCoupleForm.reset();
 
         showMessage(
             privateMessage,
-            "Your shared space has been created! Give your partner this invitation code: " +
-            result.invite_code
+            "Your shared space has been created successfully! Share the invitation code with your partner."
         );
-
-        await loadCouple();
 
     } catch (error) {
         showMessage(
             privateMessage,
-            "Could not create your space: " + error.message,
+            "Could not create your shared space: " + error.message,
             true
         );
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Create our space";
     }
 });
 
-// JOIN EXISTING COUPLE SPACE
+
+// JOIN AN EXISTING COUPLE SPACE
 joinCoupleForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     hideMessage(privateMessage);
 
-    const code = document.getElementById("inviteCode").value.trim().toUpperCase();
+    if (!currentUser) {
+        showMessage(
+            privateMessage,
+            "Please sign in before joining a shared space.",
+            true
+        );
+        return;
+    }
+
+    const inviteCode = document
+        .getElementById("inviteCode")
+        .value.trim()
+        .toUpperCase();
+
+    if (inviteCode.length !== 16) {
+        showMessage(
+            privateMessage,
+            "Please enter the complete 16-character invitation code.",
+            true
+        );
+        return;
+    }
+
+    const submitButton = joinCoupleForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Joining your space...";
 
     try {
-        const { error } = await supabase.rpc(
+        // USE THE SECURE DATABASE FUNCTION
+        const { data, error } = await supabase.rpc(
             "join_couple",
-            { p_invite_code: code }
+            {
+                p_invite_code: inviteCode
+            }
         );
 
         if (error) throw error;
+
+        if (!data) {
+            throw new Error(
+                "The database did not confirm the shared space."
+            );
+        }
+
+        // LOAD THE JOINED COUPLE
+        await loadCouple();
 
         joinCoupleForm.reset();
 
         showMessage(
             privateMessage,
-            "You have successfully joined your partner's space! ❤️"
+            "You have successfully joined your partner's shared space!"
         );
-
-        await loadCouple();
 
     } catch (error) {
         showMessage(
             privateMessage,
-            "Could not join the space: " + error.message,
+            "Could not join the shared space: " + error.message,
             true
         );
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Join our space";
     }
 });
 
+
 // COPY INVITATION CODE
-document.getElementById("copyInviteButton").addEventListener(
-    "click",
-    async () => {
-        if (!currentCouple) return;
+const copyInviteButton = document.getElementById("copyInviteButton");
 
-        try {
-            await navigator.clipboard.writeText(currentCouple.invite_code);
-
+if (copyInviteButton) {
+    copyInviteButton.addEventListener("click", async () => {
+        if (!currentCouple || !currentCouple.invite_code) {
             showMessage(
                 privateMessage,
-                "Invitation code copied successfully! ❤️"
+                "No invitation code is available.",
+                true
             );
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(
+                currentCouple.invite_code
+            );
+
+            copyInviteButton.textContent = "Copied successfully!";
+
+            setTimeout(() => {
+                copyInviteButton.textContent = "Copy invitation code";
+            }, 2500);
 
         } catch (error) {
             showMessage(
                 privateMessage,
-                "Please copy the invitation code manually: " +
-                currentCouple.invite_code,
+                "Could not copy the invitation code. Please copy it manually.",
                 true
             );
         }
-    }
-);
+    });
+}
+
 
 // SIGN OUT
 logoutButton.addEventListener("click", async () => {
-    const { error } = await supabase.auth.signOut();
+    logoutButton.disabled = true;
+    logoutButton.textContent = "Signing out...";
 
-    if (error) {
-        showMessage(privateMessage, error.message, true);
-        return;
+    try {
+        const { error } = await supabase.auth.signOut();
+
+        if (error) throw error;
+
+        showLoggedOut();
+
+    } catch (error) {
+        showMessage(
+            privateMessage,
+            "Could not sign out: " + error.message,
+            true
+        );
+
+    } finally {
+        logoutButton.disabled = false;
+        logoutButton.textContent = "Sign out";
     }
-
-    showLoggedOut();
 });
 
-// RESTORE LOGIN SESSION WHEN THE PAGE OPENS
+
+// ==================================================
+// INITIALISE THE APP
+// ==================================================
+
 async function initialiseApp() {
-    const { data, error } = await supabase.auth.getSession();
+    try {
+        const { data, error } = await supabase.auth.getSession();
 
-    if (error) {
-        showLoggedOut();
-        showMessage(authMessage, error.message, true);
-        return;
-    }
+        if (error) throw error;
 
-    if (data.session) {
-        await showLoggedIn(data.session.user);
-    } else {
+        if (data.session && data.session.user) {
+            await showLoggedIn(data.session.user);
+        } else {
+            showLoggedOut();
+        }
+
+    } catch (error) {
+        console.error("FayLuiz initialisation error:", error);
+
         showLoggedOut();
+
+        showMessage(
+            authMessage,
+            "Could not initialise FayLuiz: " + error.message,
+            true
+        );
     }
 }
 
+
+// LISTEN FOR LOGIN, LOGOUT AND SESSION CHANGES
 supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT") {
+    if (event === "SIGNED_IN" && session && session.user) {
+        setTimeout(() => {
+            if (currentUser?.id !== session.user.id) {
+                showLoggedIn(session.user);
+            }
+        }, 0);
+
+    } else if (event === "SIGNED_OUT") {
         showLoggedOut();
     }
 });
 
-initialiseApp();
 
-console.log("Welcome to FayLuiz! ❤️");
+// ==================================================
+// SERVICE WORKER - PROGRESSIVE WEB APP
+// ==================================================
 
-// REGISTER THE SERVICE WORKER
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
+        navigator.serviceWorker
+            .register("./sw.js")
+            .then((registration) => {
+                console.log(
+                    "FayLuiz service worker registered:",
+                    registration.scope
+                );
+            })
             .catch((error) => {
                 console.error(
-                    "Service worker registration failed:",
+                    "FayLuiz service worker registration failed:",
                     error
                 );
             });
     });
 }
+
+
+// START FAYLUIZ
+initialiseApp();
