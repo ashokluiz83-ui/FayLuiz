@@ -1,3 +1,4 @@
+
 import { createClient } from
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -7,7 +8,7 @@ const SUPABASE_KEY = "sb_publishable_z3CvraI58P0xbnKH-1Caxw_bqYSCBbU";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const STORAGE_BUCKET = "fayluiz-memories";
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_MEMORY_FILE_SIZE = 50 * 1024 * 1024;
 
 // HTML ELEMENTS
 const signupForm = document.getElementById("signupForm");
@@ -547,6 +548,7 @@ async function deleteNote(noteId) {
         );
     }
 }
+
 // ==================================================
 // PRIVATE CHAT
 // ==================================================
@@ -585,7 +587,6 @@ async function loadChatMessages() {
             return;
         }
 
-        // Display messages in chronological order.
         messages.reverse();
 
         messages.forEach((message) => {
@@ -711,27 +712,54 @@ if (chatForm) {
 }
 
 // ==================================================
-// MEMORIES
+// MEMORIES — MULTIPLE PHOTOS, VIDEOS AND AUDIO
 // ==================================================
 
-function validateMemoryImage(file) {
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
+const MEMORY_FILE_EXTENSIONS = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "video/mp4": "mp4",
+    "video/webm": "webm",
+    "video/quicktime": "mov",
+    "audio/mpeg": "mp3",
+    "audio/wav": "wav",
+    "audio/mp4": "m4a",
+    "audio/ogg": "ogg"
+};
 
+function validateMemoryFile(file) {
     if (!file) {
-        throw new Error("Please choose a photo first.");
+        throw new Error("Please choose at least one photo, video or audio file.");
     }
 
-    if (!allowedTypes.includes(file.type)) {
-        throw new Error("Please choose a JPG, PNG or WebP photo.");
+    if (!MEMORY_FILE_EXTENSIONS[file.type]) {
+        throw new Error(
+            `"${file.name}" has an unsupported file type. Choose JPG, PNG, WebP, MP4, WebM, MOV, MP3, WAV, M4A or OGG.`
+        );
     }
 
-    if (file.size > MAX_IMAGE_SIZE) {
-        throw new Error("Your photo is too large. Maximum size is 5 MB.");
+    if (file.size > MAX_MEMORY_FILE_SIZE) {
+        throw new Error(
+            `"${file.name}" is too large. Maximum file size is 50 MB per file.`
+        );
     }
+}
+
+function getMemoryMediaType(mimeType) {
+    if (mimeType.startsWith("image/")) {
+        return "photo";
+    }
+
+    if (mimeType.startsWith("video/")) {
+        return "video";
+    }
+
+    if (mimeType.startsWith("audio/")) {
+        return "audio";
+    }
+
+    throw new Error("This media type is not supported.");
 }
 
 memoryForm.addEventListener("submit", async (event) => {
@@ -748,72 +776,119 @@ memoryForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    const file = memoryImage.files[0];
+    const files = Array.from(memoryImage.files || []);
     const caption = memoryCaption.value.trim();
 
-    let uploadedPath = null;
+    if (files.length === 0) {
+        showMessage(
+            memoryMessage,
+            "Please select at least one photo, video or audio file.",
+            true
+        );
+        return;
+    }
+
+    // Validate every file before uploading anything.
+    try {
+        files.forEach((file) => validateMemoryFile(file));
+    } catch (error) {
+        showMessage(
+            memoryMessage,
+            error.message,
+            true
+        );
+        return;
+    }
+
+    saveMemoryButton.disabled = true;
+    saveMemoryButton.textContent = `Saving ${files.length} memories...`;
+
+    const uploadedPaths = [];
+    const memoryRecords = [];
 
     try {
-        validateMemoryImage(file);
+        // Upload files one at a time.
+        for (let index = 0; index < files.length; index++) {
+            const file = files[index];
 
-        saveMemoryButton.disabled = true;
-        saveMemoryButton.textContent = "Saving your memory...";
+            showMessage(
+                memoryMessage,
+                `Uploading memory ${index + 1} of ${files.length}...`
+            );
 
-        const extensionByType = {
-            "image/jpeg": "jpg",
-            "image/png": "png",
-            "image/webp": "webp"
-        };
+            const extension = MEMORY_FILE_EXTENSIONS[file.type];
 
-        const extension = extensionByType[file.type];
-        const uniqueName = crypto.randomUUID() + "." + extension;
+            const uniqueName =
+                crypto.randomUUID() + "." + extension;
 
-        const imagePath =
-            currentCouple.id + "/" +
-            currentUser.id + "/" +
-            uniqueName;
+            const imagePath =
+                currentCouple.id + "/" +
+                currentUser.id + "/" +
+                uniqueName;
 
-        const { error: uploadError } = await supabase.storage
-            .from(STORAGE_BUCKET)
-            .upload(imagePath, file, {
-                contentType: file.type,
-                upsert: false
-            });
+            const { error: uploadError } = await supabase.storage
+                .from(STORAGE_BUCKET)
+                .upload(imagePath, file, {
+                    contentType: file.type,
+                    upsert: false
+                });
 
-        if (uploadError) throw uploadError;
+            if (uploadError) {
+                throw uploadError;
+            }
 
-        uploadedPath = imagePath;
+            uploadedPaths.push(imagePath);
 
-        const { error: databaseError } = await supabase
-            .from("memories")
-            .insert({
+            memoryRecords.push({
                 couple_id: currentCouple.id,
                 user_id: currentUser.id,
                 caption: caption,
-                image_path: imagePath
+                image_path: imagePath,
+                media_type: getMemoryMediaType(file.type)
             });
+        }
 
-        if (databaseError) throw databaseError;
+        // Save all memory records together.
+        showMessage(
+            memoryMessage,
+            "Saving your memories..."
+        );
+
+        const { error: databaseError } = await supabase
+            .from("memories")
+            .insert(memoryRecords);
+
+        if (databaseError) {
+            throw databaseError;
+        }
 
         memoryForm.reset();
 
         showMessage(
             memoryMessage,
-            "Your special memory has been saved! ❤️"
+            `All ${files.length} memories have been saved successfully! ❤️`
         );
 
         await loadMemories();
 
     } catch (error) {
-        if (uploadedPath) {
-            await supabase.storage
+        // Remove uploaded files if the batch could not be saved.
+        if (uploadedPaths.length > 0) {
+            const { error: cleanupError } = await supabase.storage
                 .from(STORAGE_BUCKET)
-                .remove([uploadedPath]);
+                .remove(uploadedPaths);
+
+            if (cleanupError) {
+                console.error(
+                    "Could not remove uploaded files after the error:",
+                    cleanupError
+                );
+            }
         }
 
         showMessage(
             memoryMessage,
-            "Could not save your memory: " + error.message,
+            "Could not save your memories: " + error.message,
             true
         );
 
@@ -836,7 +911,9 @@ async function loadMemories() {
     try {
         const { data: memories, error } = await supabase
             .from("memories")
-            .select("id, user_id, caption, image_path, created_at")
+            .select(
+                "id, user_id, caption, image_path, media_type, created_at"
+            )
             .eq("couple_id", currentCouple.id)
             .order("created_at", { ascending: false });
 
@@ -855,51 +932,109 @@ async function loadMemories() {
         }
 
         for (const memory of memories) {
-            const { data: signedImage, error: imageError } =
+            const { data: signedMedia, error: mediaError } =
                 await supabase.storage
                     .from(STORAGE_BUCKET)
                     .createSignedUrl(memory.image_path, 3600);
 
-            if (imageError) throw imageError;
+            if (mediaError) {
+                console.error(
+                    "Could not load a memory file:",
+                    mediaError
+                );
+                continue;
+            }
 
             const card = document.createElement("article");
             card.className = "memory-card";
 
-            const image = document.createElement("img");
-            image.className = "memory-image";
-            image.src = signedImage.signedUrl;
-            image.alt = memory.caption || "A special FayLuiz memory";
-            image.loading = "lazy";
-            image.tabIndex = 0;
-            image.setAttribute("role", "button");
-            image.setAttribute(
-                "aria-label",
-                "Open memory: " +
-                (memory.caption || "A beautiful moment together")
-            );
+            const mediaType = memory.media_type || "photo";
 
-            const viewerCaption =
-                memory.caption || "A beautiful moment together. ❤️";
+            const badge = document.createElement("span");
+            badge.className = "memory-type-badge";
 
-            image.addEventListener("click", () => {
-                openMemoryViewer(
-                    signedImage.signedUrl,
-                    viewerCaption,
-                    image
+            if (mediaType === "video") {
+                badge.textContent = "🎬 VIDEO";
+            } else if (mediaType === "audio") {
+                badge.textContent = "🎵 AUDIO";
+            } else {
+                badge.textContent = "📸 PHOTO";
+            }
+
+            card.appendChild(badge);
+
+            if (mediaType === "video") {
+                const video = document.createElement("video");
+
+                video.className = "memory-video";
+                video.src = signedMedia.signedUrl;
+                video.controls = true;
+                video.playsInline = true;
+                video.preload = "metadata";
+
+                video.setAttribute(
+                    "aria-label",
+                    memory.caption || "Our special video memory"
                 );
-            });
 
-            image.addEventListener("keydown", (event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
+                card.appendChild(video);
 
+            } else if (mediaType === "audio") {
+                const audio = document.createElement("audio");
+
+                audio.className = "memory-audio";
+                audio.src = signedMedia.signedUrl;
+                audio.controls = true;
+                audio.preload = "metadata";
+
+                audio.setAttribute(
+                    "aria-label",
+                    memory.caption || "Our special audio memory"
+                );
+
+                card.appendChild(audio);
+
+            } else {
+                const image = document.createElement("img");
+
+                image.className = "memory-image";
+                image.src = signedMedia.signedUrl;
+                image.alt = memory.caption || "A special FayLuiz memory";
+                image.loading = "lazy";
+                image.tabIndex = 0;
+                image.setAttribute("role", "button");
+
+                image.setAttribute(
+                    "aria-label",
+                    "Open memory: " +
+                    (memory.caption || "A beautiful moment together")
+                );
+
+                const viewerCaption =
+                    memory.caption || "A beautiful moment together. ❤️";
+
+                image.addEventListener("click", () => {
                     openMemoryViewer(
-                        signedImage.signedUrl,
+                        signedMedia.signedUrl,
                         viewerCaption,
                         image
                     );
-                }
-            });
+                });
+
+                image.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+
+                        openMemoryViewer(
+                            signedMedia.signedUrl,
+                            viewerCaption,
+                            image
+                        );
+                    }
+                });
+
+                card.appendChild(image);
+            }
 
             const details = document.createElement("div");
             details.className = "memory-details";
@@ -920,8 +1055,13 @@ async function loadMemories() {
             date.className = "memory-date";
 
             const createdDate = new Date(memory.created_at);
-            date.dateTime = createdDate.toISOString();
-            date.textContent = createdDate.toLocaleString();
+
+            if (!Number.isNaN(createdDate.getTime())) {
+                date.dateTime = createdDate.toISOString();
+                date.textContent = createdDate.toLocaleString();
+            } else {
+                date.textContent = "";
+            }
 
             details.appendChild(author);
             details.appendChild(caption);
@@ -929,20 +1069,32 @@ async function loadMemories() {
 
             if (memory.user_id === currentUser.id) {
                 const deleteButton = document.createElement("button");
+
                 deleteButton.type = "button";
                 deleteButton.className = "delete-memory-button";
                 deleteButton.textContent = "Delete my memory";
 
                 deleteButton.addEventListener("click", async () => {
-                    await deleteMemory(memory.id, memory.image_path);
+                    await deleteMemory(
+                        memory.id,
+                        memory.image_path
+                    );
                 });
 
                 details.appendChild(deleteButton);
             }
 
-            card.appendChild(image);
             card.appendChild(details);
             memoriesList.appendChild(card);
+        }
+
+        if (memoriesList.children.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "empty-notes";
+            emptyMessage.textContent =
+                "Your memories could not be displayed. Please refresh and try again.";
+
+            memoriesList.appendChild(emptyMessage);
         }
 
     } catch (error) {
@@ -960,7 +1112,7 @@ async function deleteMemory(memoryId, imagePath) {
     if (!currentUser || !currentCouple) return;
 
     const confirmed = window.confirm(
-        "Are you sure you want to delete this memory and its photo?"
+        "Are you sure you want to delete this memory and its media file?"
     );
 
     if (!confirmed) return;
@@ -1220,6 +1372,7 @@ async function deleteDatePlan(planId) {
         );
     }
 }
+
 // ==================================================
 // SURPRISES
 // ==================================================

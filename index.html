@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -555,18 +556,24 @@
                     ></textarea>
 
                     <label for="memoryImage">
-                        Choose a photo
+                        Choose photos, videos or favourite songs 🎵
                     </label>
 
                     <input
                         type="file"
                         id="memoryImage"
-                        accept="image/jpeg,image/png,image/webp"
+                        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/mp4,audio/ogg"
+                        multiple
                         required
                     >
 
                     <small class="upload-hint">
-                        JPG, PNG or WebP. Maximum file size: 5 MB.
+                        You can select multiple files at once.
+                        Photos: JPG, PNG or WebP.
+                        Videos: MP4, WebM or MOV.
+                        Audio: MP3, WAV, M4A or OGG.
+                        Maximum file size: 50 MB per file.
+                        One caption will be shared by all selected memories.
                     </small>
 
                     <button

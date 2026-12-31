@@ -1,4 +1,4 @@
-```css
+
 /* =========================================================
    FAYLUIZ — LUXURY ROMANTIC DESIGN
    Burgundy | Ruby | Rose Pink | Champagne Gold | Ivory
@@ -126,14 +126,16 @@ button {
     animation: heartbeat 2s infinite;
 }
 
-.main-nav {
+.main-nav,
+.top-nav {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 30px;
 }
 
-.main-nav a {
+.main-nav a,
+.top-nav a {
     color: #f8e8ed;
     font-size: 14px;
     font-weight: 600;
@@ -141,7 +143,8 @@ button {
     position: relative;
 }
 
-.main-nav a::after {
+.main-nav a::after,
+.top-nav a::after {
     content: "";
     position: absolute;
     bottom: -7px;
@@ -152,11 +155,13 @@ button {
     transition: var(--transition);
 }
 
-.main-nav a:hover {
+.main-nav a:hover,
+.top-nav a:hover {
     color: var(--champagne);
 }
 
-.main-nav a:hover::after {
+.main-nav a:hover::after,
+.top-nav a:hover::after {
     width: 100%;
 }
 
@@ -221,6 +226,10 @@ button {
     color: var(--white);
 }
 
+.full-button {
+    width: 100%;
+}
+
 /* 5. HERO SECTION */
 
 .hero {
@@ -258,14 +267,16 @@ button {
     bottom: -130px;
 }
 
-.hero-content {
+.hero-content,
+.hero-copy {
     position: relative;
     z-index: 2;
     max-width: 570px;
 }
 
 .hero-eyebrow,
-.section-eyebrow {
+.section-eyebrow,
+.eyebrow {
     color: var(--ruby);
     font-size: 11px;
     font-weight: 800;
@@ -287,7 +298,8 @@ button {
     animation: heartbeat 2s infinite;
 }
 
-.hero-subtitle {
+.hero-subtitle,
+.hero-script {
     font-family: Georgia, serif;
     font-size: 22px;
     font-style: italic;
@@ -295,14 +307,20 @@ button {
     margin-bottom: 18px;
 }
 
-.hero-description {
+.hero-description,
+.hero-text {
     color: var(--text-muted);
     font-size: 15px;
     max-width: 490px;
     margin-bottom: 30px;
 }
 
-/* FIXED: .hero-photo is the actual HTML image */
+.hero-photo-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 
 .hero-photo {
     display: block;
@@ -311,7 +329,6 @@ button {
     width: 100%;
     max-width: 510px;
     height: 470px;
-    justify-self: center;
     padding: 12px;
     background: var(--white);
     border: 1px solid rgba(216, 183, 121, 0.7);
@@ -334,6 +351,7 @@ button {
     border-radius: 14px;
     text-align: center;
     box-shadow: var(--shadow-soft);
+    z-index: 3;
 }
 
 .photo-caption span {
@@ -349,6 +367,34 @@ button {
     font-size: 17px;
 }
 
+.photo-heart {
+    position: absolute;
+    z-index: 4;
+    color: var(--ruby);
+    font-size: 30px;
+}
+
+.photo-heart-one {
+    top: 20px;
+    right: 12%;
+}
+
+.photo-heart-two {
+    bottom: 90px;
+    left: 5%;
+}
+
+.hero-flourish {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--ruby);
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 14px;
+}
+
 /* 6. SECTION HEADINGS */
 
 .section-heading {
@@ -358,7 +404,8 @@ button {
     text-align: center;
 }
 
-.section-heading h2 {
+.section-heading h2,
+.journey > h2 {
     font-family: Georgia, "Times New Roman", serif;
     color: var(--burgundy);
     font-size: clamp(30px, 4vw, 43px);
@@ -373,9 +420,24 @@ button {
     margin-bottom: 10px;
 }
 
-.section-heading > p:last-child {
+.section-heading > p:last-child,
+.section-description {
     color: var(--text-muted);
     font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.section-intro,
+.dashboard-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.dashboard-heading h2,
+.section-intro h2 {
+    color: var(--burgundy);
+    font-family: Georgia, serif;
+    font-size: 34px;
 }
 
 /* 7. OUR STORY */
@@ -383,6 +445,7 @@ button {
 .journey {
     padding: 100px 8%;
     background: var(--ivory);
+    text-align: center;
 }
 
 .story-portraits {
@@ -435,6 +498,43 @@ button {
     animation: heartbeat 2s infinite;
 }
 
+.story-photo-grid {
+    max-width: 1000px;
+    margin: 40px auto;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 20px;
+    align-items: center;
+}
+
+.story-photo {
+    padding: 10px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+}
+
+.story-photo img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 11px;
+}
+
+.story-photo-tall img {
+    height: 330px;
+}
+
+.story-photo figcaption {
+    padding: 12px 5px 5px;
+    color: var(--ruby);
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 14px;
+}
+
 /* 8. RELATIONSHIP COUNTER */
 
 .counter-card {
@@ -451,7 +551,8 @@ button {
     box-shadow: var(--shadow-strong);
 }
 
-.counter-heart {
+.counter-heart,
+.counter-card .heart {
     display: block;
     font-size: 35px;
     color: var(--gold-light);
@@ -465,13 +566,19 @@ button {
     color: var(--gold-light);
 }
 
+.counter-card h2,
 .counter-card h3 {
     font-family: Georgia, serif;
-    font-size: 27px;
+    font-size: 65px;
     margin: 12px 0;
+    color: var(--gold-light);
 }
 
-.counter-card > p:not(.counter-label):not(.counter-footer) {
+.counter-card h3 {
+    font-size: 27px;
+}
+
+.counter-card > p {
     color: #f1dce3;
     font-size: 13px;
 }
@@ -582,6 +689,7 @@ button {
 .account-section {
     padding: 100px 8%;
     background: var(--ivory);
+    text-align: center;
 }
 
 .auth-grid {
@@ -590,6 +698,7 @@ button {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px;
+    text-align: left;
 }
 
 .form-card {
@@ -706,7 +815,8 @@ button {
     box-shadow: var(--shadow-strong);
 }
 
-.couple-card .section-eyebrow {
+.couple-card .section-eyebrow,
+.couple-card .eyebrow {
     color: var(--gold-light);
 }
 
@@ -716,12 +826,13 @@ button {
     margin-bottom: 12px;
 }
 
-.couple-card > p:not(.section-eyebrow) {
+.couple-card > p:not(.section-eyebrow):not(.eyebrow) {
     color: #f5dce5;
     font-size: 14px;
 }
 
-.invite-code-box {
+.invite-code-box,
+.invite-box {
     max-width: 400px;
     margin: 28px auto 0;
     display: flex;
@@ -734,23 +845,27 @@ button {
     border-radius: 16px;
 }
 
-.invite-code-box span {
+.invite-code-box span,
+.invite-box p {
     color: var(--gold-light);
     font-size: 12px;
 }
 
-.invite-code-box strong {
+.invite-code-box strong,
+.invite-box strong {
     font-size: 24px;
     letter-spacing: 3px;
     color: var(--white);
 }
 
-.invite-code-box .secondary-button {
+.invite-code-box .secondary-button,
+.invite-box .secondary-button {
     border-color: var(--gold-light);
     color: var(--gold-light);
 }
 
-.invite-code-box .secondary-button:hover {
+.invite-code-box .secondary-button:hover,
+.invite-box .secondary-button:hover {
     background: var(--gold-light);
     color: var(--burgundy);
 }
@@ -831,6 +946,34 @@ button {
     color: var(--burgundy);
 }
 
+.chat-container {
+    margin-top: 25px;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 18px;
+    background: var(--burgundy);
+    color: var(--white);
+    border-radius: 15px 15px 0 0;
+}
+
+.chat-heart {
+    color: var(--gold-light);
+    font-size: 25px;
+}
+
+.chat-header h3 {
+    font-family: Georgia, serif;
+}
+
+.chat-header p {
+    font-size: 12px;
+    color: var(--gold-light);
+}
+
 .chat-messages {
     display: flex;
     flex-direction: column;
@@ -840,7 +983,7 @@ button {
     padding: 20px;
     background: rgba(255, 255, 255, 0.75);
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: 0 0 18px 18px;
 }
 
 .chat-message {
@@ -876,6 +1019,13 @@ button {
     margin-top: 20px;
 }
 
+.chat-form label {
+    display: block;
+    color: var(--burgundy);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
 .chat-form textarea {
     width: 100%;
     min-height: 95px;
@@ -901,8 +1051,8 @@ button {
     margin-top: 13px;
 }
 
-.chat-form-footer span,
-.note-form-footer span {
+.chat-form-footer small,
+.note-form-footer small {
     color: var(--text-muted);
     font-size: 12px;
 }
@@ -921,6 +1071,44 @@ button {
     border-radius: 22px;
     box-shadow: var(--shadow-soft);
     scroll-margin-top: 100px;
+}
+
+.note-form,
+.memory-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 25px;
+    padding: 25px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+}
+
+.note-form label,
+.memory-form label {
+    color: var(--burgundy);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.note-form textarea,
+.memory-form textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: #fffaf9;
+    color: var(--text-dark);
+    outline: none;
+    resize: vertical;
+}
+
+.note-form textarea:focus,
+.memory-form textarea:focus {
+    border-color: var(--ruby);
+    box-shadow: 0 0 0 3px rgba(132, 45, 75, 0.1);
 }
 
 .notes-list {
@@ -954,7 +1142,8 @@ button {
 
 /* 15. MEMORIES GALLERY */
 
-.memories-list {
+.memories-list,
+.memories-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 22px;
@@ -968,6 +1157,7 @@ button {
     border-radius: 17px;
     box-shadow: var(--shadow-soft);
     overflow: hidden;
+    min-width: 0;
 }
 
 .memory-card img.memory-image {
@@ -992,11 +1182,99 @@ button {
     color: var(--text-muted);
     font-size: 12px;
     margin: 5px 3px;
+    overflow-wrap: anywhere;
 }
 
 .memory-card button {
     margin: 12px 3px 3px;
 }
+
+/* NEW: MEMORY MEDIA BADGES */
+
+.memory-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 3px 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--champagne);
+    border-radius: 30px;
+    background: var(--blush);
+    color: var(--burgundy);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* NEW: VIDEO MEMORIES */
+
+.memory-card video.memory-video {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    background: var(--burgundy-dark);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+.memory-card video.memory-video:focus-visible {
+    outline: 3px solid var(--champagne);
+    outline-offset: 3px;
+}
+
+/* NEW: AUDIO MEMORIES */
+
+.memory-card audio.memory-audio {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 12px 0;
+    border-radius: 30px;
+    accent-color: var(--ruby);
+}
+
+.memory-card audio.memory-audio::-webkit-media-controls-panel {
+    background: var(--rose-light);
+}
+
+.memory-card audio.memory-audio:focus-visible {
+    outline: 3px solid var(--champagne);
+    outline-offset: 3px;
+}
+
+/* MEMORY UPLOAD HINT */
+
+.upload-hint {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 5px 0;
+}
+
+.memory-form input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    background: var(--ivory);
+    color: var(--text-dark);
+    border: 1px dashed var(--champagne);
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.memory-form input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 9px 13px;
+    border: none;
+    border-radius: 20px;
+    background: var(--burgundy);
+    color: var(--white);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* MEMORY PHOTO VIEWER */
 
 .memory-viewer {
     position: fixed;
@@ -1028,7 +1306,8 @@ button {
     text-align: center;
 }
 
-.close-viewer-button {
+.close-viewer-button,
+.close-memory-viewer {
     position: absolute;
     top: 20px;
     right: 30px;
@@ -1043,7 +1322,8 @@ button {
     transition: var(--transition);
 }
 
-.close-viewer-button:hover {
+.close-viewer-button:hover,
+.close-memory-viewer:hover {
     background: var(--ruby);
     transform: rotate(90deg);
 }
@@ -1128,6 +1408,7 @@ button {
 
 /* 18. MESSAGE NOTIFICATIONS */
 
+.message,
 .message-text {
     min-height: 20px;
     margin: 13px 0;
@@ -1137,17 +1418,20 @@ button {
     text-align: center;
 }
 
-.message-text.error {
+.message-text.error,
+.message.error {
     color: #b42335;
 }
 
-.message-text.success {
+.message-text.success,
+.message.success {
     color: #287a4a;
 }
 
 /* 19. FOOTER */
 
-.footer {
+.footer,
+.romantic-footer {
     padding: 65px 20px 30px;
     text-align: center;
     color: var(--white);
@@ -1169,7 +1453,8 @@ button {
     margin-bottom: 8px;
 }
 
-.footer p {
+.footer p,
+.romantic-footer p {
     color: #f2dce4;
     font-size: 13px;
 }
@@ -1180,7 +1465,8 @@ button {
     font-style: italic;
 }
 
-.footer small {
+.footer small,
+.romantic-footer small {
     color: #d8b7c4;
     font-size: 11px;
 }
@@ -1212,7 +1498,8 @@ button {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .memories-list {
+    .memories-list,
+    .memories-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -1225,7 +1512,8 @@ button {
         padding-right: 5%;
     }
 
-    .main-nav {
+    .main-nav,
+    .top-nav {
         gap: 18px;
     }
 }
@@ -1253,7 +1541,8 @@ button {
         font-size: 23px;
     }
 
-    .main-nav {
+    .main-nav,
+    .top-nav {
         order: 3;
         width: 100%;
         justify-content: center;
@@ -1262,7 +1551,8 @@ button {
         padding: 8px 0 3px;
     }
 
-    .main-nav a {
+    .main-nav a,
+    .top-nav a {
         font-size: 11px;
     }
 
@@ -1279,7 +1569,8 @@ button {
         text-align: center;
     }
 
-    .hero-content {
+    .hero-content,
+    .hero-copy {
         margin: 0 auto;
     }
 
@@ -1287,11 +1578,13 @@ button {
         font-size: 47px;
     }
 
-    .hero-subtitle {
+    .hero-subtitle,
+    .hero-script {
         font-size: 18px;
     }
 
-    .hero-description {
+    .hero-description,
+    .hero-text {
         font-size: 13px;
         margin-left: auto;
         margin-right: auto;
@@ -1320,7 +1613,8 @@ button {
         margin-bottom: 35px;
     }
 
-    .section-heading h2 {
+    .section-heading h2,
+    .journey > h2 {
         font-size: 32px;
     }
 
@@ -1354,8 +1648,22 @@ button {
         font-size: 27px;
     }
 
+    .story-photo-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .story-photo img,
+    .story-photo-tall img {
+        height: 260px;
+    }
+
     .counter-card {
         padding: 35px 18px;
+    }
+
+    .counter-card h2 {
+        font-size: 55px;
     }
 
     .counter-card h3 {
@@ -1409,7 +1717,8 @@ button {
         font-size: 28px;
     }
 
-    .invite-code-box strong {
+    .invite-code-box strong,
+    .invite-box strong {
         font-size: 20px;
         letter-spacing: 2px;
     }
@@ -1458,12 +1767,21 @@ button {
         grid-template-columns: 1fr;
     }
 
-    .memories-list {
+    .memories-list,
+    .memories-grid {
         grid-template-columns: 1fr;
     }
 
     .memory-card img.memory-image {
         max-height: 380px;
+    }
+
+    .memory-card video.memory-video {
+        max-height: 320px;
+    }
+
+    .memory-card audio.memory-audio {
+        width: 100%;
     }
 
     .memory-viewer {
@@ -1475,7 +1793,8 @@ button {
         max-height: 72vh;
     }
 
-    .close-viewer-button {
+    .close-viewer-button,
+    .close-memory-viewer {
         top: 12px;
         right: 12px;
     }
@@ -1485,7 +1804,8 @@ button {
         grid-template-columns: 1fr;
     }
 
-    .footer {
+    .footer,
+    .romantic-footer {
         padding: 50px 15px 25px;
     }
 }
@@ -1517,6 +1837,10 @@ button {
         padding: 12px 20px;
         font-size: 12px;
     }
+
+    .memory-card {
+        padding: 10px;
+    }
 }
 
 /* 24. ACCESSIBILITY AND REDUCED MOTION */
@@ -1536,4 +1860,109 @@ button {
         transition-duration: 0.01ms !important;
     }
 }
-```
+/* =========================================================
+   FAYLUIZ — MEMORIES FORM SPACING AND MEDIA CONTROLS
+   ========================================================= */
+
+.memory-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.memory-form h3 {
+    margin-bottom: 8px;
+}
+
+.memory-form label {
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 2px;
+    line-height: 1.6;
+    font-weight: 600;
+    color: var(--burgundy);
+}
+
+.memory-form textarea,
+.memory-form input[type="file"] {
+    width: 100%;
+    margin: 0;
+}
+
+.memory-form textarea {
+    min-height: 90px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font: inherit;
+    resize: vertical;
+}
+
+.memory-form input[type="file"] {
+    padding: 14px;
+    border: 1px dashed var(--rose);
+    border-radius: 12px;
+    background: var(--ivory);
+    color: var(--text-dark);
+}
+
+.memory-form .upload-hint {
+    display: block;
+    margin-top: 4px;
+    line-height: 1.8;
+    color: var(--text-muted);
+}
+
+.memory-form button {
+    margin-top: 12px;
+}
+
+/* Video memories */
+.memory-card video.memory-video {
+    display: block;
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 14px;
+    background: #1b1015;
+}
+
+/* Audio memories */
+.memory-card audio.memory-audio {
+    display: block;
+    width: 100%;
+    margin: 14px 0;
+}
+
+/* Media type labels */
+.memory-type-badge {
+    display: inline-block;
+    margin: 10px 0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: var(--rose-light);
+    color: var(--burgundy);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .memory-form {
+        padding: 18px;
+        gap: 10px;
+    }
+
+    .memory-form label {
+        margin-top: 10px;
+    }
+
+    .memory-card video.memory-video {
+        max-height: 260px;
+    }
+
+    .memory-card audio.memory-audio {
+        width: 100%;
+    }
+}
