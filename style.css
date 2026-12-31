@@ -1,13 +1,10 @@
-
+```css
 /* =========================================================
    FAYLUIZ — LUXURY ROMANTIC DESIGN
    Burgundy | Ruby | Rose Pink | Champagne Gold | Ivory
    ========================================================= */
 
-
-/* =========================================================
-   1. ROOT VARIABLES
-   ========================================================= */
+/* 1. ROOT VARIABLES */
 
 :root {
     --burgundy: #4b1729;
@@ -42,10 +39,7 @@
     --transition: all 0.3s ease;
 }
 
-
-/* =========================================================
-   2. GENERAL RESET
-   ========================================================= */
+/* 2. GENERAL RESET */
 
 * {
     margin: 0;
@@ -97,10 +91,7 @@ button {
     display: none !important;
 }
 
-
-/* =========================================================
-   3. HEADER AND NAVIGATION
-   ========================================================= */
+/* 3. HEADER AND NAVIGATION */
 
 .top-header {
     width: 100%;
@@ -110,14 +101,11 @@ button {
     align-items: center;
     justify-content: space-between;
     gap: 25px;
-
     background: rgba(75, 23, 41, 0.97);
     backdrop-filter: blur(15px);
-
     position: sticky;
     top: 0;
     z-index: 1000;
-
     box-shadow: 0 5px 25px rgba(50, 16, 29, 0.15);
 }
 
@@ -125,7 +113,6 @@ button {
     display: flex;
     align-items: center;
     gap: 9px;
-
     color: var(--gold-light);
     font-family: Georgia, serif;
     font-size: 27px;
@@ -177,13 +164,10 @@ button {
     border: 1px solid var(--champagne);
     border-radius: 30px;
     padding: 9px 20px;
-
     color: var(--gold-light);
     background: transparent;
-
     font-size: 13px;
     font-weight: 700;
-
     transition: var(--transition);
 }
 
@@ -192,47 +176,27 @@ button {
     color: var(--burgundy);
 }
 
-
-/* =========================================================
-   4. BUTTONS
-   ========================================================= */
+/* 4. BUTTONS */
 
 .primary-button {
     display: inline-flex;
     justify-content: center;
     align-items: center;
     gap: 10px;
-
     border: none;
     border-radius: 40px;
-
     padding: 14px 27px;
-
-    background: linear-gradient(
-        135deg,
-        var(--ruby),
-        var(--burgundy)
-    );
-
+    background: linear-gradient(135deg, var(--ruby), var(--burgundy));
     color: var(--white);
-
     font-size: 14px;
     font-weight: 700;
-
     letter-spacing: 0.3px;
-
     box-shadow: 0 8px 22px rgba(75, 23, 41, 0.2);
-
     transition: var(--transition);
 }
 
 .primary-button:hover {
-    background: linear-gradient(
-        135deg,
-        var(--burgundy-dark),
-        var(--ruby)
-    );
-
+    background: linear-gradient(135deg, var(--burgundy-dark), var(--ruby));
     transform: translateY(-3px);
     box-shadow: 0 12px 28px rgba(75, 23, 41, 0.28);
 }
@@ -245,13 +209,10 @@ button {
     border: 1px solid var(--ruby);
     background: transparent;
     color: var(--ruby);
-
     padding: 10px 19px;
     border-radius: 30px;
-
     font-size: 13px;
     font-weight: 700;
-
     transition: var(--transition);
 }
 
@@ -260,35 +221,18 @@ button {
     color: var(--white);
 }
 
-
-/* =========================================================
-   5. HERO SECTION
-   ========================================================= */
+/* 5. HERO SECTION */
 
 .hero {
     min-height: 650px;
-
     display: grid;
     grid-template-columns: 1fr 0.95fr;
     align-items: center;
-
     gap: 55px;
-
     padding: 75px 9%;
-
     background:
-        radial-gradient(
-            circle at 10% 15%,
-            rgba(255, 255, 255, 0.9),
-            transparent 35%
-        ),
-        linear-gradient(
-            135deg,
-            #fff5f1,
-            #f5dce4,
-            #f0d0da
-        );
-
+        radial-gradient(circle at 10% 15%, rgba(255, 255, 255, 0.9), transparent 35%),
+        linear-gradient(135deg, #fff5f1, #f5dce4, #f0d0da);
     position: relative;
     overflow: hidden;
 }
@@ -358,34 +302,23 @@ button {
     margin-bottom: 30px;
 }
 
+/* FIXED: .hero-photo is the actual HTML image */
+
 .hero-photo {
+    display: block;
     position: relative;
     z-index: 2;
-
     width: 100%;
     max-width: 510px;
     height: 470px;
-
     justify-self: center;
-
     padding: 12px;
-
     background: var(--white);
     border: 1px solid rgba(216, 183, 121, 0.7);
-
     border-radius: 190px 190px 28px 28px;
-
     box-shadow: var(--shadow-strong);
-
-    transform: rotate(2deg);
-}
-
-.hero-photo img {
-    width: 100%;
-    height: 100%;
     object-fit: cover;
-
-    border-radius: 180px 180px 20px 20px;
+    transform: rotate(2deg);
 }
 
 .photo-caption {
@@ -393,16 +326,12 @@ button {
     bottom: 28px;
     left: 50%;
     transform: translateX(-50%);
-
     width: 80%;
     padding: 15px;
-
     background: rgba(75, 23, 41, 0.91);
     color: var(--white);
-
     border: 1px solid var(--champagne);
     border-radius: 14px;
-
     text-align: center;
     box-shadow: var(--shadow-soft);
 }
@@ -420,10 +349,7 @@ button {
     font-size: 17px;
 }
 
-
-/* =========================================================
-   6. SECTION HEADINGS
-   ========================================================= */
+/* 6. SECTION HEADINGS */
 
 .section-heading {
     max-width: 720px;
@@ -452,10 +378,7 @@ button {
     font-size: 14px;
 }
 
-
-/* =========================================================
-   7. OUR STORY
-   ========================================================= */
+/* 7. OUR STORY */
 
 .journey {
     padding: 100px 8%;
@@ -479,18 +402,12 @@ button {
 .portrait-card img {
     width: 210px;
     height: 260px;
-
     object-fit: cover;
-
     border-radius: 110px 110px 25px 25px;
-
     padding: 7px;
-
     background: var(--white);
     border: 1px solid var(--champagne);
-
     box-shadow: var(--shadow-card);
-
     transition: var(--transition);
 }
 
@@ -518,37 +435,19 @@ button {
     animation: heartbeat 2s infinite;
 }
 
-
-/* =========================================================
-   8. RELATIONSHIP COUNTER
-   ========================================================= */
+/* 8. RELATIONSHIP COUNTER */
 
 .counter-card {
     max-width: 750px;
     margin: 0 auto;
-
     padding: 45px 30px;
-
     text-align: center;
-
     border-radius: var(--radius-large);
-
     background:
-        radial-gradient(
-            circle at top right,
-            rgba(255, 255, 255, 0.12),
-            transparent 40%
-        ),
-        linear-gradient(
-            135deg,
-            var(--burgundy),
-            #792b47
-        );
-
+        radial-gradient(circle at top right, rgba(255, 255, 255, 0.12), transparent 40%),
+        linear-gradient(135deg, var(--burgundy), #792b47);
     color: var(--white);
-
     border: 1px solid var(--champagne);
-
     box-shadow: var(--shadow-strong);
 }
 
@@ -608,24 +507,16 @@ button {
     margin-top: 20px;
 }
 
-
-/* =========================================================
-   9. PHOTO GALLERY
-   ========================================================= */
+/* 9. PHOTO GALLERY */
 
 .photo-gallery-section {
     padding: 100px 8%;
-    background: linear-gradient(
-        180deg,
-        #fff1f3,
-        #fffaf5
-    );
+    background: linear-gradient(180deg, #fff1f3, #fffaf5);
 }
 
 .photo-gallery {
     max-width: 1050px;
     margin: 0 auto;
-
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-auto-rows: 250px;
@@ -635,10 +526,8 @@ button {
 .gallery-photo {
     position: relative;
     overflow: hidden;
-
     border-radius: 18px;
     background: var(--white);
-
     border: 5px solid var(--white);
     box-shadow: var(--shadow-soft);
 }
@@ -658,12 +547,7 @@ button {
     content: "";
     position: absolute;
     inset: 35% 0 0;
-
-    background: linear-gradient(
-        transparent,
-        rgba(50, 16, 29, 0.8)
-    );
-
+    background: linear-gradient(transparent, rgba(50, 16, 29, 0.8));
     pointer-events: none;
 }
 
@@ -672,9 +556,7 @@ button {
     bottom: 16px;
     left: 17px;
     right: 10px;
-
     z-index: 2;
-
     color: var(--white);
     font-family: Georgia, serif;
     font-style: italic;
@@ -688,20 +570,14 @@ button {
 .gallery-quote {
     margin: 45px auto 0;
     max-width: 700px;
-
     text-align: center;
-
     font-family: Georgia, serif;
     font-size: 21px;
     font-style: italic;
-
     color: var(--ruby);
 }
 
-
-/* =========================================================
-   10. ACCOUNT SECTION
-   ========================================================= */
+/* 10. ACCOUNT SECTION */
 
 .account-section {
     padding: 100px 8%;
@@ -711,7 +587,6 @@ button {
 .auth-grid {
     max-width: 950px;
     margin: 0 auto;
-
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px;
@@ -719,14 +594,10 @@ button {
 
 .form-card {
     padding: 35px;
-
     background: var(--white);
-
     border: 1px solid var(--border);
     border-radius: var(--radius-medium);
-
     box-shadow: var(--shadow-soft);
-
     transition: var(--transition);
 }
 
@@ -738,18 +609,13 @@ button {
 .form-icon {
     width: 53px;
     height: 53px;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     background: var(--blush);
     color: var(--ruby);
-
     border-radius: 50%;
-
     font-size: 25px;
-
     margin-bottom: 18px;
 }
 
@@ -783,19 +649,13 @@ button {
 .form-card textarea,
 .form-card select {
     width: 100%;
-
     padding: 13px 15px;
-
     border: 1px solid var(--border);
     border-radius: var(--radius-small);
-
     outline: none;
-
     background: #fffaf9;
     color: var(--text-dark);
-
     font-size: 14px;
-
     transition: var(--transition);
 }
 
@@ -816,10 +676,7 @@ button {
     width: 100%;
 }
 
-
-/* =========================================================
-   11. PRIVATE SPACE
-   ========================================================= */
+/* 11. PRIVATE SPACE */
 
 .private-section {
     padding: 85px 7%;
@@ -828,33 +685,24 @@ button {
         var(--ivory);
 }
 
-.couple-setup {
+.couple-setup,
+.couple-dashboard {
     max-width: 1000px;
     margin: 0 auto;
 }
 
 .couple-dashboard {
     max-width: 1100px;
-    margin: 0 auto;
 }
 
 .couple-card {
     padding: 40px 30px;
     margin-bottom: 40px;
-
     text-align: center;
-
     color: var(--white);
-
-    background: linear-gradient(
-        135deg,
-        var(--burgundy-dark),
-        var(--ruby)
-    );
-
+    background: linear-gradient(135deg, var(--burgundy-dark), var(--ruby));
     border: 1px solid var(--champagne);
     border-radius: var(--radius-large);
-
     box-shadow: var(--shadow-strong);
 }
 
@@ -876,14 +724,11 @@ button {
 .invite-code-box {
     max-width: 400px;
     margin: 28px auto 0;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
-
     padding: 20px;
-
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(241, 223, 183, 0.5);
     border-radius: 16px;
@@ -910,10 +755,7 @@ button {
     color: var(--burgundy);
 }
 
-
-/* =========================================================
-   12. FEATURE DASHBOARD
-   ========================================================= */
+/* 12. FEATURE DASHBOARD */
 
 .feature-grid {
     display: grid;
@@ -923,20 +765,14 @@ button {
 
 .feature-card {
     min-height: 245px;
-
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-
     padding: 28px;
-
     background: var(--white);
-
     border: 1px solid var(--border);
     border-radius: var(--radius-medium);
-
     box-shadow: var(--shadow-soft);
-
     transition: var(--transition);
 }
 
@@ -949,16 +785,12 @@ button {
 .feature-card > span:first-child {
     width: 55px;
     height: 55px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     background: var(--blush);
     color: var(--ruby);
-
     border-radius: 17px;
-
     font-size: 27px;
     margin-bottom: 18px;
 }
@@ -982,27 +814,16 @@ button {
     padding: 10px 18px;
 }
 
-
-/* =========================================================
-   13. PRIVATE CHAT
-   ========================================================= */
+/* 13. PRIVATE CHAT */
 
 .chat-section {
     max-width: 900px;
     margin: 65px auto 20px;
     padding: 35px 25px;
-
-    background: linear-gradient(
-        145deg,
-        #fff0f4,
-        #ffe8ef
-    );
-
+    background: linear-gradient(145deg, #fff0f4, #ffe8ef);
     border: 1px solid var(--border);
     border-radius: 22px;
-
     box-shadow: var(--shadow-soft);
-
     scroll-margin-top: 100px;
 }
 
@@ -1014,12 +835,9 @@ button {
     display: flex;
     flex-direction: column;
     gap: 15px;
-
     max-height: 480px;
     overflow-y: auto;
-
     padding: 20px;
-
     background: rgba(255, 255, 255, 0.75);
     border: 1px solid var(--border);
     border-radius: 18px;
@@ -1028,28 +846,17 @@ button {
 .chat-message {
     max-width: 78%;
     padding: 13px 17px;
-
     border-radius: 16px;
-
     background: var(--white);
     border: 1px solid var(--border);
-
     box-shadow: 0 4px 12px rgba(75, 23, 41, 0.05);
-
     overflow-wrap: anywhere;
 }
 
 .chat-message.own-message {
     align-self: flex-end;
-
-    background: linear-gradient(
-        135deg,
-        var(--ruby),
-        var(--burgundy)
-    );
-
+    background: linear-gradient(135deg, var(--ruby), var(--burgundy));
     color: var(--white);
-
     border-color: transparent;
 }
 
@@ -1072,14 +879,10 @@ button {
 .chat-form textarea {
     width: 100%;
     min-height: 95px;
-
     padding: 15px;
-
     background: var(--white);
-
     border: 1px solid var(--border);
     border-radius: 15px;
-
     outline: none;
     resize: vertical;
 }
@@ -1104,10 +907,7 @@ button {
     font-size: 12px;
 }
 
-
-/* =========================================================
-   14. LOVE NOTES
-   ========================================================= */
+/* 14. LOVE NOTES */
 
 .love-notes-section,
 .memories-section,
@@ -1116,18 +916,10 @@ button {
     max-width: 1050px;
     margin: 65px auto 20px;
     padding: 35px 25px;
-
-    background: linear-gradient(
-        145deg,
-        #fff5f4,
-        #fce8ee
-    );
-
+    background: linear-gradient(145deg, #fff5f4, #fce8ee);
     border: 1px solid var(--border);
     border-radius: 22px;
-
     box-shadow: var(--shadow-soft);
-
     scroll-margin-top: 100px;
 }
 
@@ -1140,14 +932,10 @@ button {
 
 .note-card {
     padding: 24px;
-
     background: var(--white);
-
     border: 1px solid var(--border);
     border-left: 5px solid var(--ruby);
-
     border-radius: 15px;
-
     box-shadow: var(--shadow-soft);
 }
 
@@ -1164,10 +952,7 @@ button {
     margin-top: 15px;
 }
 
-
-/* =========================================================
-   15. MEMORIES GALLERY
-   ========================================================= */
+/* 15. MEMORIES GALLERY */
 
 .memories-list {
     display: grid;
@@ -1178,14 +963,10 @@ button {
 
 .memory-card {
     padding: 13px;
-
     background: var(--white);
-
     border: 1px solid var(--border);
     border-radius: 17px;
-
     box-shadow: var(--shadow-soft);
-
     overflow: hidden;
 }
 
@@ -1220,16 +1001,12 @@ button {
 .memory-viewer {
     position: fixed;
     inset: 0;
-
     z-index: 2000;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     padding: 35px 20px;
-
     background: rgba(28, 8, 16, 0.95);
     backdrop-filter: blur(10px);
 }
@@ -1238,10 +1015,8 @@ button {
     max-width: 90%;
     max-height: 78vh;
     object-fit: contain;
-
     border: 4px solid var(--gold-light);
     border-radius: 12px;
-
     box-shadow: var(--shadow-strong);
 }
 
@@ -1257,19 +1032,14 @@ button {
     position: absolute;
     top: 20px;
     right: 30px;
-
     width: 45px;
     height: 45px;
-
     border: 1px solid var(--gold-light);
     border-radius: 50%;
-
     background: var(--burgundy);
     color: var(--white);
-
     font-size: 30px;
     line-height: 1;
-
     transition: var(--transition);
 }
 
@@ -1278,10 +1048,7 @@ button {
     transform: rotate(90deg);
 }
 
-
-/* =========================================================
-   16. DATE PLANNER
-   ========================================================= */
+/* 16. DATE PLANNER */
 
 .date-plan-form {
     max-width: 650px;
@@ -1297,12 +1064,9 @@ button {
 
 .date-plan-card {
     padding: 23px;
-
     background: var(--white);
-
     border: 1px solid var(--border);
     border-radius: 15px;
-
     box-shadow: var(--shadow-soft);
 }
 
@@ -1319,10 +1083,7 @@ button {
     margin: 7px 0;
 }
 
-
-/* =========================================================
-   17. SWEET SURPRISES
-   ========================================================= */
+/* 17. SWEET SURPRISES */
 
 .surprise-form {
     max-width: 650px;
@@ -1338,16 +1099,9 @@ button {
 
 .surprise-card {
     padding: 25px;
-
-    background: linear-gradient(
-        145deg,
-        #fffaf5,
-        #f8e1e8
-    );
-
+    background: linear-gradient(145deg, #fffaf5, #f8e1e8);
     border: 1px solid var(--champagne);
     border-radius: 17px;
-
     box-shadow: var(--shadow-soft);
 }
 
@@ -1372,20 +1126,14 @@ button {
     font-size: 11px;
 }
 
-
-/* =========================================================
-   18. MESSAGE NOTIFICATIONS
-   ========================================================= */
+/* 18. MESSAGE NOTIFICATIONS */
 
 .message-text {
     min-height: 20px;
     margin: 13px 0;
-
     color: var(--ruby);
-
     font-size: 13px;
     font-weight: 600;
-
     text-align: center;
 }
 
@@ -1397,25 +1145,13 @@ button {
     color: #287a4a;
 }
 
-
-/* =========================================================
-   19. FOOTER
-   ========================================================= */
+/* 19. FOOTER */
 
 .footer {
     padding: 65px 20px 30px;
-
     text-align: center;
-
     color: var(--white);
-
-    background: linear-gradient(
-        135deg,
-        var(--burgundy-dark),
-        var(--burgundy),
-        #762741
-    );
-
+    background: linear-gradient(135deg, var(--burgundy-dark), var(--burgundy), #762741);
     border-top: 3px solid var(--champagne);
 }
 
@@ -1449,44 +1185,20 @@ button {
     font-size: 11px;
 }
 
-
-/* =========================================================
-   20. ANIMATIONS
-   ========================================================= */
+/* 20. ANIMATIONS */
 
 @keyframes heartbeat {
-    0% {
-        transform: scale(1);
-    }
-
-    15% {
-        transform: scale(1.13);
-    }
-
-    30% {
-        transform: scale(1);
-    }
-
-    45% {
-        transform: scale(1.1);
-    }
-
-    60% {
-        transform: scale(1);
-    }
-
-    100% {
-        transform: scale(1);
-    }
+    0% { transform: scale(1); }
+    15% { transform: scale(1.13); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.1); }
+    60% { transform: scale(1); }
+    100% { transform: scale(1); }
 }
 
-
-/* =========================================================
-   21. TABLET RESPONSIVENESS
-   ========================================================= */
+/* 21. TABLET RESPONSIVENESS */
 
 @media (max-width: 950px) {
-
     .hero {
         gap: 35px;
         padding: 65px 6%;
@@ -1516,16 +1228,11 @@ button {
     .main-nav {
         gap: 18px;
     }
-
 }
 
-
-/* =========================================================
-   22. MOBILE RESPONSIVENESS
-   ========================================================= */
+/* 22. MOBILE RESPONSIVENESS */
 
 @media (max-width: 650px) {
-
     html {
         scroll-padding-top: 130px;
     }
@@ -1536,12 +1243,9 @@ button {
 
     .top-header {
         min-height: auto;
-
         padding: 13px 16px;
-
         flex-wrap: wrap;
         justify-content: space-between;
-
         gap: 12px;
     }
 
@@ -1552,12 +1256,9 @@ button {
     .main-nav {
         order: 3;
         width: 100%;
-
         justify-content: center;
         flex-wrap: wrap;
-
         gap: 12px 19px;
-
         padding: 8px 0 3px;
     }
 
@@ -1570,18 +1271,11 @@ button {
         font-size: 11px;
     }
 
-
-    /* HERO */
-
     .hero {
         min-height: auto;
-
         grid-template-columns: 1fr;
-
         gap: 35px;
-
         padding: 65px 22px 55px;
-
         text-align: center;
     }
 
@@ -1615,9 +1309,6 @@ button {
         width: 85%;
     }
 
-
-    /* SECTION SPACING */
-
     .journey,
     .photo-gallery-section,
     .account-section,
@@ -1632,9 +1323,6 @@ button {
     .section-heading h2 {
         font-size: 32px;
     }
-
-
-    /* PORTRAITS */
 
     .story-portraits {
         gap: 15px;
@@ -1666,9 +1354,6 @@ button {
         font-size: 27px;
     }
 
-
-    /* COUNTER */
-
     .counter-card {
         padding: 35px 18px;
     }
@@ -1676,9 +1361,6 @@ button {
     .counter-card h3 {
         font-size: 23px;
     }
-
-
-    /* GALLERY */
 
     .photo-gallery {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1706,9 +1388,6 @@ button {
         padding: 0 10px;
     }
 
-
-    /* FORMS */
-
     .auth-grid {
         grid-template-columns: 1fr;
         gap: 20px;
@@ -1721,9 +1400,6 @@ button {
     .form-card h3 {
         font-size: 21px;
     }
-
-
-    /* DASHBOARD */
 
     .couple-card {
         padding: 32px 17px;
@@ -1747,9 +1423,6 @@ button {
         min-height: auto;
         padding: 23px;
     }
-
-
-    /* CHAT */
 
     .chat-section,
     .love-notes-section,
@@ -1781,15 +1454,9 @@ button {
         width: 100%;
     }
 
-
-    /* NOTES */
-
     .notes-list {
         grid-template-columns: 1fr;
     }
-
-
-    /* MEMORIES */
 
     .memories-list {
         grid-template-columns: 1fr;
@@ -1813,30 +1480,19 @@ button {
         right: 12px;
     }
 
-
-    /* DATE PLANS AND SURPRISES */
-
     .date-plans-list,
     .surprises-list {
         grid-template-columns: 1fr;
     }
 
-
-    /* FOOTER */
-
     .footer {
         padding: 50px 15px 25px;
     }
-
 }
 
-
-/* =========================================================
-   23. SMALL MOBILE SCREENS
-   ========================================================= */
+/* 23. SMALL MOBILE SCREENS */
 
 @media (max-width: 380px) {
-
     .hero h1 {
         font-size: 39px;
     }
@@ -1861,13 +1517,9 @@ button {
         padding: 12px 20px;
         font-size: 12px;
     }
-
 }
 
-
-/* =========================================================
-   24. ACCESSIBILITY AND REDUCED MOTION
-   ========================================================= */
+/* 24. ACCESSIBILITY AND REDUCED MOTION */
 
 :focus-visible {
     outline: 3px solid var(--champagne);
@@ -1875,7 +1527,6 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
@@ -1884,5 +1535,5 @@ button {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
-
 }
+```
