@@ -1,4 +1,4 @@
-import { createClient } from
+﻿import { createClient } from
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SUPABASE_URL = "https://qsylwonaijbrvlaaraql.supabase.co";
@@ -8,6 +8,160 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const STORAGE_BUCKET = "fayluiz-memories";
 const MAX_MEMORY_FILE_SIZE = 50 * 1024 * 1024;
+
+// ==================================================
+// FAYLUIZ PERSISTENT MEMORY CACHE
+// ==================================================
+
+const MEMORY_CACHE_DB = "FayLuizMemoryCache";
+const MEMORY_CACHE_VERSION = 1;
+const MEMORY_CACHE_STORE = "media";
+
+let memoryCacheDatabasePromise = null;
+
+function openMemoryCache() {
+    if (!("indexedDB" in window)) {
+        return Promise.reject(
+            new Error("IndexedDB is not supported by this browser.")
+        );
+    }
+
+    if (memoryCacheDatabasePromise) {
+        return memoryCacheDatabasePromise;
+    }
+
+    memoryCacheDatabasePromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(
+            MEMORY_CACHE_DB,
+            MEMORY_CACHE_VERSION
+        );
+
+        request.onupgradeneeded = () => {
+            const database = request.result;
+
+            if (!database.objectStoreNames.contains(MEMORY_CACHE_STORE)) {
+                database.createObjectStore(MEMORY_CACHE_STORE, {
+                    keyPath: "path"
+                });
+            }
+        };
+
+        request.onsuccess = () => {
+            resolve(request.result);
+        };
+
+        request.onerror = () => {
+            memoryCacheDatabasePromise = null;
+            reject(request.error);
+        };
+
+        request.onblocked = () => {
+            memoryCacheDatabasePromise = null;
+            reject(new Error("The memory cache database is blocked."));
+        };
+    });
+
+    return memoryCacheDatabasePromise;
+}
+
+async function getCachedMemory(path) {
+    const database = await openMemoryCache();
+
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            MEMORY_CACHE_STORE,
+            "readonly"
+        );
+
+        const request = transaction
+            .objectStore(MEMORY_CACHE_STORE)
+            .get(path);
+
+        request.onsuccess = () => {
+            resolve(request.result || null);
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+    });
+}
+
+async function saveCachedMemory(path, blob, mediaType) {
+    const database = await openMemoryCache();
+
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            MEMORY_CACHE_STORE,
+            "readwrite"
+        );
+
+        transaction.objectStore(MEMORY_CACHE_STORE).put({
+            path: path,
+            blob: blob,
+            mediaType: mediaType,
+            savedAt: Date.now()
+        });
+
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
+
+async function deleteCachedMemory(path) {
+    try {
+        const database = await openMemoryCache();
+
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(
+                MEMORY_CACHE_STORE,
+                "readwrite"
+            );
+
+            transaction.objectStore(MEMORY_CACHE_STORE).delete(path);
+
+            transaction.oncomplete = () => resolve(true);
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+
+    } catch (error) {
+        console.error("Could not delete cached memory:", error);
+        return false;
+    }
+}
+// ==================================================
+// CONTROLLED MEMORY DOWNLOADS
+// ==================================================
+
+async function runMemoryTasks(items, worker, concurrency = 3) {
+    let nextIndex = 0;
+
+    const workerCount = Math.min(concurrency, items.length);
+
+    const workers = Array.from(
+        { length: workerCount },
+        async () => {
+            while (nextIndex < items.length) {
+                const item = items[nextIndex];
+                nextIndex++;
+
+                try {
+                    await worker(item);
+                } catch (error) {
+                    console.error(
+                        "Memory download failed:",
+                        error
+                    );
+                }
+            }
+        }
+    );
+
+    await Promise.all(workers);
+}
+
 
 // HTML ELEMENTS
 const signupForm = document.getElementById("signupForm");
@@ -89,7 +243,7 @@ function openMemoryViewer(imageUrl, caption, sourceImage) {
     memoryViewerImage.src = imageUrl;
     memoryViewerImage.alt = caption || "Our special memory";
     memoryViewerCaption.textContent =
-        caption || "A beautiful moment together. ❤️";
+        caption || "A beautiful moment together. Γ¥ñ∩╕Å";
 
     memoryViewer.classList.remove("hidden");
     document.body.style.overflow = "hidden";
@@ -251,7 +405,7 @@ async function showLoggedIn(user) {
         user.email || "Signed in";
 
     document.getElementById("welcomeHeading").textContent =
-        "Welcome to your little world ❤️";
+        "Welcome to your little world Γ¥ñ∩╕Å";
 
     hideMessage(privateMessage);
 
@@ -364,7 +518,7 @@ async function loadCouple() {
 // ==================================================
 
 // ==================================================
-// LOVE NOTES — CREATE, EDIT, LOAD AND DELETE
+// LOVE NOTES ΓÇö CREATE, EDIT, LOAD AND DELETE
 // ==================================================
 
 let editingNoteId = null;
@@ -413,7 +567,7 @@ noteForm.addEventListener("submit", async (event) => {
 
         showMessage(
             notesMessage,
-            "Your love note has been sent successfully! ❤️"
+            "Your love note has been sent successfully! Γ¥ñ∩╕Å"
         );
 
         await loadNotes();
@@ -427,7 +581,7 @@ noteForm.addEventListener("submit", async (event) => {
 
     } finally {
         saveNoteButton.disabled = false;
-        saveNoteButton.textContent = "Send Love Note ♥";
+        saveNoteButton.textContent = "Send Love Note ΓÖÑ";
     }
 });
 
@@ -459,7 +613,7 @@ async function loadNotes() {
             const emptyMessage = document.createElement("p");
             emptyMessage.className = "empty-notes";
             emptyMessage.textContent =
-                "No love notes yet. Be the first to leave a sweet message! ❤️";
+                "No love notes yet. Be the first to leave a sweet message! Γ¥ñ∩╕Å";
 
             notesList.appendChild(emptyMessage);
             return;
@@ -477,8 +631,8 @@ async function loadNotes() {
 
             author.textContent =
                 note.user_id === currentUser.id
-                    ? "You ❤️"
-                    : "Your partner ❤️";
+                    ? "You Γ¥ñ∩╕Å"
+                    : "Your partner Γ¥ñ∩╕Å";
 
             const date = document.createElement("time");
             date.className = "note-date";
@@ -584,7 +738,7 @@ function showNoteEditor(note, noteCard) {
     const saveButton = document.createElement("button");
     saveButton.type = "button";
     saveButton.className = "save-note-edit-button";
-    saveButton.textContent = "Save Changes ❤️";
+    saveButton.textContent = "Save Changes Γ¥ñ∩╕Å";
 
     const cancelButton = document.createElement("button");
     cancelButton.type = "button";
@@ -666,7 +820,7 @@ async function updateNote(noteId, newContent, saveButton, cancelButton) {
 
         showMessage(
             notesMessage,
-            "Your love note has been updated successfully! ❤️"
+            "Your love note has been updated successfully! Γ¥ñ∩╕Å"
         );
 
         await loadNotes();
@@ -680,7 +834,7 @@ async function updateNote(noteId, newContent, saveButton, cancelButton) {
 
         saveButton.disabled = false;
         cancelButton.disabled = false;
-        saveButton.textContent = "Save Changes ❤️";
+        saveButton.textContent = "Save Changes Γ¥ñ∩╕Å";
     }
 }
 
@@ -754,7 +908,7 @@ async function loadChatMessages() {
             const emptyMessage = document.createElement("p");
             emptyMessage.className = "empty-notes";
             emptyMessage.textContent =
-                "Your conversation starts here. Send your first message! ❤️";
+                "Your conversation starts here. Send your first message! Γ¥ñ∩╕Å";
 
             chatMessages.appendChild(emptyMessage);
             return;
@@ -772,7 +926,7 @@ async function loadChatMessages() {
 
             const author = document.createElement("span");
             author.className = "chat-message-author";
-            author.textContent = isMine ? "You ❤️" : "Your partner ❤️";
+            author.textContent = isMine ? "You Γ¥ñ∩╕Å" : "Your partner Γ¥ñ∩╕Å";
 
             const content = document.createElement("p");
             content.className = "chat-message-content";
@@ -879,12 +1033,12 @@ if (chatForm) {
             );
         } finally {
             sendChatButton.disabled = false;
-            sendChatButton.textContent = "Send Message ❤️";
+            sendChatButton.textContent = "Send Message Γ¥ñ∩╕Å";
         }
     });
 }
 // ==================================================
-// MEMORIES — MULTIPLE PHOTOS, VIDEOS AND AUDIO
+// MEMORIES ΓÇö MULTIPLE PHOTOS, VIDEOS AND AUDIO
 // ==================================================
 
 const MEMORY_FILE_EXTENSIONS = {
@@ -1035,7 +1189,7 @@ memoryForm.addEventListener("submit", async (event) => {
 
         showMessage(
             memoryMessage,
-            `All ${files.length} memories have been saved successfully! ❤️`
+            `All ${files.length} memories have been saved successfully! Γ¥ñ∩╕Å`
         );
 
         await loadMemories();
@@ -1062,7 +1216,7 @@ memoryForm.addEventListener("submit", async (event) => {
 
     } finally {
         saveMemoryButton.disabled = false;
-        saveMemoryButton.textContent = "Save Our Memory ❤️";
+        saveMemoryButton.textContent = "Save Our Memory Γ¥ñ∩╕Å";
     }
 });
 
@@ -1099,20 +1253,10 @@ async function loadMemories() {
             return;
         }
 
+        const mediaElements = [];
+
+        // CREATE ALL MEMORY CARDS FIRST
         for (const memory of memories) {
-            const { data: signedMedia, error: mediaError } =
-                await supabase.storage
-                    .from(STORAGE_BUCKET)
-                    .createSignedUrl(memory.image_path, 3600);
-
-            if (mediaError) {
-                console.error(
-                    "Could not load a memory file:",
-                    mediaError
-                );
-                continue;
-            }
-
             const card = document.createElement("article");
             card.className = "memory-card";
 
@@ -1131,84 +1275,97 @@ async function loadMemories() {
 
             card.appendChild(badge);
 
+            let mediaElement;
+
             if (mediaType === "video") {
-                const video = document.createElement("video");
+                mediaElement = document.createElement("video");
 
-                video.className = "memory-video";
-                video.src = signedMedia.signedUrl;
-                video.controls = true;
-                video.playsInline = true;
-                video.preload = "metadata";
+                mediaElement.className = "memory-video";
+                mediaElement.controls = true;
+                mediaElement.playsInline = true;
+                mediaElement.preload = "auto";
 
-                video.setAttribute(
+                mediaElement.setAttribute(
                     "aria-label",
                     memory.caption || "Our special video memory"
                 );
 
-                card.appendChild(video);
-
             } else if (mediaType === "audio") {
-                const audio = document.createElement("audio");
+                mediaElement = document.createElement("audio");
 
-                audio.className = "memory-audio";
-                audio.src = signedMedia.signedUrl;
-                audio.controls = true;
-                audio.preload = "metadata";
+                mediaElement.className = "memory-audio";
+                mediaElement.controls = true;
+                mediaElement.preload = "auto";
 
-                audio.setAttribute(
+                mediaElement.setAttribute(
                     "aria-label",
                     memory.caption || "Our special audio memory"
                 );
 
-                card.appendChild(audio);
-
             } else {
-                const image = document.createElement("img");
+                mediaElement = document.createElement("img");
 
-                image.className = "memory-image";
-                image.src = signedMedia.signedUrl;
-                image.alt = memory.caption || "A special FayLuiz memory";
-                image.loading = "lazy";
-                image.tabIndex = 0;
-                image.setAttribute("role", "button");
+                mediaElement.className = "memory-image";
+                mediaElement.alt =
+                    memory.caption || "A special FayLuiz memory";
 
-                image.setAttribute(
+                mediaElement.loading = "lazy";
+                mediaElement.decoding = "async";
+                mediaElement.tabIndex = 0;
+                mediaElement.setAttribute("role", "button");
+
+                mediaElement.setAttribute(
                     "aria-label",
                     "Open memory: " +
                     (memory.caption || "A beautiful moment together")
                 );
+            }
 
+            mediaElement.setAttribute("aria-busy", "true");
+
+            let currentMediaUrl = "";
+
+            if (mediaType === "photo") {
                 const viewerCaption =
                     memory.caption || "A beautiful moment together. ❤️";
 
-                image.addEventListener("click", () => {
+                mediaElement.addEventListener("click", () => {
+                    if (!currentMediaUrl) return;
+
                     openMemoryViewer(
-                        signedMedia.signedUrl,
+                        currentMediaUrl,
                         viewerCaption,
-                        image
+                        mediaElement
                     );
                 });
 
-                image.addEventListener("keydown", (event) => {
-                    if (event.key === "Enter" || event.key === " ") {
+                mediaElement.addEventListener("keydown", (event) => {
+                    if (
+                        event.key === "Enter" ||
+                        event.key === " "
+                    ) {
                         event.preventDefault();
 
+                        if (!currentMediaUrl) return;
+
                         openMemoryViewer(
-                            signedMedia.signedUrl,
+                            currentMediaUrl,
                             viewerCaption,
-                            image
+                            mediaElement
                         );
                     }
                 });
-
-                card.appendChild(image);
             }
 
+            card.appendChild(mediaElement);
+
+            // MEMORY DETAILS
             const details = document.createElement("div");
             details.className = "memory-details";
 
             const author = document.createElement("p");
             author.className = "memory-author";
+
             author.textContent =
                 memory.user_id === currentUser.id
                     ? "Saved by you ❤️"
@@ -1216,6 +1373,7 @@ async function loadMemories() {
 
             const caption = document.createElement("p");
             caption.className = "memory-caption";
+
             caption.textContent =
                 memory.caption || "A beautiful moment together. ❤️";
 
@@ -1227,8 +1385,6 @@ async function loadMemories() {
             if (!Number.isNaN(createdDate.getTime())) {
                 date.dateTime = createdDate.toISOString();
                 date.textContent = createdDate.toLocaleString();
-            } else {
-                date.textContent = "";
             }
 
             details.appendChild(author);
@@ -1254,16 +1410,118 @@ async function loadMemories() {
 
             card.appendChild(details);
             memoriesList.appendChild(card);
+
+            mediaElements.push({
+                memory: memory,
+                element: mediaElement,
+                setUrl: (url) => {
+                    currentMediaUrl = url;
+                }
+            });
         }
 
-        if (memoriesList.children.length === 0) {
-            const emptyMessage = document.createElement("p");
-            emptyMessage.className = "empty-notes";
-            emptyMessage.textContent =
-                "Your memories could not be displayed. Please refresh and try again.";
+        // LOAD CACHED FILES AND DOWNLOAD NEW FILES
+        // ONLY THREE FILES ARE PROCESSED AT A TIME.
 
-            memoriesList.appendChild(emptyMessage);
-        }
+        await runMemoryTasks(
+            mediaElements,
+            async (item) => {
+                const memory = item.memory;
+                const mediaElement = item.element;
+
+                let mediaUrl = "";
+                let signedUrl = "";
+
+                // FIRST: CHECK LOCAL CACHE
+                try {
+                    const cached = await getCachedMemory(
+                        memory.image_path
+                    );
+
+                    if (cached && cached.blob) {
+                        mediaUrl = URL.createObjectURL(cached.blob);
+                    }
+
+                } catch (cacheError) {
+                    console.warn(
+                        "Could not read cached memory:",
+                        cacheError
+                    );
+                }
+
+                // SECOND: DOWNLOAD ONLY IF NOT CACHED
+                if (!mediaUrl) {
+                    const { data: signedMedia, error: signedError } =
+                        await supabase.storage
+                            .from(STORAGE_BUCKET)
+                            .createSignedUrl(
+                                memory.image_path,
+                                3600
+                            );
+
+                    if (signedError) throw signedError;
+
+                    signedUrl = signedMedia.signedUrl;
+                    mediaUrl = signedUrl;
+
+                    try {
+                        const response = await fetch(signedUrl);
+
+                        if (!response.ok) {
+                            throw new Error(
+                                "Could not download media file."
+                            );
+                        }
+
+                        const blob = await response.blob();
+
+                        // SAVE THE ACTUAL MEDIA FILE
+                        try {
+                            await saveCachedMemory(
+                                memory.image_path,
+                                blob,
+                                memory.media_type || "photo"
+                            );
+
+                        } catch (saveError) {
+                            console.warn(
+                                "Could not save media to local cache:",
+                                saveError
+                            );
+                        }
+
+                        // DISPLAY THE DOWNLOADED FILE
+                        mediaUrl = URL.createObjectURL(blob);
+
+                    } catch (downloadError) {
+                        console.warn(
+                            "Using direct media URL instead:",
+                            downloadError
+                        );
+
+                        // FALL BACK TO SUPABASE URL
+                        mediaUrl = signedUrl;
+                    }
+                }
+
+                if (!mediaUrl) {
+                    throw new Error("No media URL is available.");
+                }
+
+                item.setUrl(mediaUrl);
+
+                mediaElement.src = mediaUrl;
+                mediaElement.removeAttribute("aria-busy");
+
+                if (
+                    mediaElement.tagName === "VIDEO" ||
+                    mediaElement.tagName === "AUDIO"
+                ) {
+                    mediaElement.load();
+                }
+            },
+            3
+        );
 
     } catch (error) {
         memoriesList.replaceChildren();
@@ -1302,6 +1560,8 @@ async function deleteMemory(memoryId, imagePath) {
             .remove([imagePath]);
 
         if (storageError) throw storageError;
+        
+        await deleteCachedMemory(imagePath);
 
         showMessage(memoryMessage, "Your memory has been deleted.");
 
@@ -1381,7 +1641,7 @@ datePlanForm.addEventListener("submit", async (event) => {
 
         showMessage(
             datePlanMessage,
-            "Your date plan has been saved successfully! ❤️"
+            "Your date plan has been saved successfully! Γ¥ñ∩╕Å"
         );
 
         await loadDatePlans();
@@ -1395,7 +1655,7 @@ datePlanForm.addEventListener("submit", async (event) => {
 
     } finally {
         saveDatePlanButton.disabled = false;
-        saveDatePlanButton.textContent = "Save Our Date ❤️";
+        saveDatePlanButton.textContent = "Save Our Date Γ¥ñ∩╕Å";
     }
 });
 
@@ -1426,7 +1686,7 @@ async function loadDatePlans() {
             const emptyMessage = document.createElement("p");
             emptyMessage.className = "empty-notes";
             emptyMessage.textContent =
-                "No date plans yet. Let's plan our first special moment! ❤️";
+                "No date plans yet. Let's plan our first special moment! Γ¥ñ∩╕Å";
 
             datePlansList.appendChild(emptyMessage);
             return;
@@ -1458,8 +1718,8 @@ async function loadDatePlans() {
             author.className = "date-plan-author";
             author.textContent =
                 plan.user_id === currentUser.id
-                    ? "Planned by you ❤️"
-                    : "Planned by your partner ❤️";
+                    ? "Planned by you Γ¥ñ∩╕Å"
+                    : "Planned by your partner Γ¥ñ∩╕Å";
 
             card.appendChild(title);
             card.appendChild(date);
@@ -1468,7 +1728,7 @@ async function loadDatePlans() {
             if (plan.location) {
                 const location = document.createElement("p");
                 location.className = "date-plan-location";
-                location.textContent = "📍 " + plan.location;
+                location.textContent = "≡ƒôì " + plan.location;
                 card.appendChild(location);
             }
 
@@ -1613,7 +1873,7 @@ surpriseForm.addEventListener("submit", async (event) => {
 
         showMessage(
             surprisesMessage,
-            "Your secret surprise has been created! Keep it special. ❤️"
+            "Your secret surprise has been created! Keep it special. Γ¥ñ∩╕Å"
         );
 
         await loadSurprises();
@@ -1627,7 +1887,7 @@ surpriseForm.addEventListener("submit", async (event) => {
 
     } finally {
         saveSurpriseButton.disabled = false;
-        saveSurpriseButton.textContent = "Create My Surprise 🎁";
+        saveSurpriseButton.textContent = "Create My Surprise ≡ƒÄü";
     }
 });
 
@@ -1659,7 +1919,7 @@ async function loadSurprises() {
             const emptyMessage = document.createElement("p");
             emptyMessage.className = "empty-notes";
             emptyMessage.textContent =
-                "No surprises yet. Create a little happiness for your partner! 🎁";
+                "No surprises yet. Create a little happiness for your partner! ≡ƒÄü";
 
             surprisesList.appendChild(emptyMessage);
             return;
@@ -1684,14 +1944,14 @@ async function loadSurprises() {
             date.className = "surprise-date";
             date.dateTime = revealDate.toISOString();
             date.textContent =
-                "🎁 Reveal time: " + revealDate.toLocaleString();
+                "≡ƒÄü Reveal time: " + revealDate.toLocaleString();
 
             if (isMine) {
                 author.textContent = isRevealed
-                    ? "Your surprise ❤️"
-                    : "Your secret surprise — hidden from your partner until reveal time 🔒";
+                    ? "Your surprise Γ¥ñ∩╕Å"
+                    : "Your secret surprise ΓÇö hidden from your partner until reveal time ≡ƒöÆ";
             } else {
-                author.textContent = "A surprise from your partner ❤️";
+                author.textContent = "A surprise from your partner Γ¥ñ∩╕Å";
             }
 
             card.appendChild(title);
@@ -1706,8 +1966,8 @@ async function loadSurprises() {
                 const revealedLabel = document.createElement("p");
                 revealedLabel.className = "surprise-revealed-label";
                 revealedLabel.textContent = isMine
-                    ? "Your surprise is ready! ❤️"
-                    : "Your partner has a surprise for you! 💝";
+                    ? "Your surprise is ready! Γ¥ñ∩╕Å"
+                    : "Your partner has a surprise for you! ≡ƒÆ¥";
 
                 card.appendChild(revealedLabel);
                 card.appendChild(message);
@@ -1716,7 +1976,7 @@ async function loadSurprises() {
                 const hiddenLabel = document.createElement("p");
                 hiddenLabel.className = "surprise-hidden-label";
                 hiddenLabel.textContent =
-                    "Only you can see this message before the reveal time. Your partner will see it afterwards. 🤫";
+                    "Only you can see this message before the reveal time. Your partner will see it afterwards. ≡ƒñ½";
 
                 card.appendChild(hiddenLabel);
                 card.appendChild(message);
